@@ -46,7 +46,7 @@ Trang thư mời và đăng ký khoá **"Thiết lập AI Agent System Action"**
 
 ## Bài test xếp lớp (`/phan-lop/`)
 
-<https://ai-practical.acgentic.com/phan-lop/> — 4 phần: kỹ năng máy tính (6 câu), kinh nghiệm AI (8 câu), câu thực hành viết yêu cầu cho AI (chấm sơ bộ tự động 0–4), mục tiêu học. Kết quả gợi ý gói; học viên bấm "Gửi kết quả cho giảng viên" (ghi vào Sheet qua `apps-script/test-xep-lop.gs`, chỉ hiện khi `CFG.API_URL` có URL) hoặc "Sao chép kết quả" gửi qua Zalo. Ngưỡng điểm và giá gói nằm trong khối `CFG` đầu thẻ `<script>` (ngưỡng hiện là bản đề xuất, chờ duyệt).
+<https://ai-practical.acgentic.com/phan-lop/> — 4 phần: kỹ năng máy tính (6 câu), kinh nghiệm AI (8 câu), câu thực hành viết yêu cầu cho AI (chấm sơ bộ tự động 0–4), mục tiêu học. Kết quả gợi ý gói; học viên bấm "Gửi kết quả cho giảng viên" (ghi vào Sheet qua `apps-script/test-xep-lop.gs`, chỉ hiện khi `CFG.API_URL` có URL) hoặc "Sao chép kết quả" gửi qua Zalo. Ngưỡng điểm và giá gói nằm trong khối `CFG` đầu thẻ `<script>` (ngưỡng 8 / 12 / 18 đã duyệt 07/12/2026).
 
 ## Phòng Lab AI Agentic (`/lab/`)
 

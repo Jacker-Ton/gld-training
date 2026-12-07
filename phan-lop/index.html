@@ -1,14 +1,15 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bài test xếp lớp — Đào tạo AI Agent SPAI</title>
 <meta name="description" content="Bài test 10 phút giúp bạn chọn đúng gói học AI Agent: Basic Begin, Project Practice Pro hoặc Master Mind."></head><body><style>
-/* Cùng bộ màu với trang thư mời: nền tím nhạt, chữ vàng kim, viền đen mảnh, khung điện thoại 440px */
-:root{--bg:#ECE4F7;--bg2:#E3D8F2;--card:#F6F1FC;--ink:#17121F;--ink2:#4A3F5C;--gold:#7A5A14;--gold2:#B08A35;--line:#17121F;--ok:#2F6B4F;--warn:#9C3B2A;
---f:"Times New Roman",Times,"Liberation Serif",serif;color-scheme:light}
+/* Cùng bộ màu với trang thư mời: nền xanh đêm theo logo SPAI (#070E1C), chữ sáng, điểm nhấn vàng, khung điện thoại 440px */
+:root{--bg:#070E1C;--bg2:#0B1A33;--card:#0F1F3A;--ink:#F1F4FA;--ink2:#A9B6CC;--gold:#FFD45C;--gold2:#FFD45C;--line:#2E4470;--ok:#6AF7E8;--warn:#FF8A7A;
+--btn-bg:#FFD45C;--btn-fg:#070E1C;--soft:#0B1A33;--hl:#182B4D;
+--f:"Times New Roman",Times,"Liberation Serif",serif;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
 .page{max-width:440px;margin:0 auto;padding:0 16px 40px;background:linear-gradient(180deg,var(--bg2),var(--bg) 340px);min-height:100vh}
-@media (min-width:520px){body{background:radial-gradient(ellipse at top,#F3EEFA,#DCCFEE)}.page{box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(23,18,31,.18);margin-block:24px;min-height:0}}
+@media (min-width:520px){body{background:radial-gradient(ellipse at top,#0E1B33,#04070E)}.page{box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.5);margin-block:24px;min-height:0}}
 h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}h1{font-size:30px;line-height:1.1}h2{font-size:23px;line-height:1.2}h3{font-size:18px}
 p{margin:0}a{color:var(--gold)}
 .cap{font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
@@ -17,26 +18,27 @@ p{margin:0}a{color:var(--gold)}
 .stack{display:grid;gap:14px;padding-block:20px}
 .muted{color:var(--ink2);font-size:15.5px}
 .bar{height:6px;border:1px solid var(--line);background:var(--card);margin-top:14px}.bar i{display:block;height:100%;background:var(--gold2);width:0;transition:width .3s}
-.q{display:grid;gap:8px;padding-block:14px;border-top:1px solid rgba(23,18,31,.18)}.q:first-of-type{border-top:0}
+.q{display:grid;gap:8px;padding-block:14px;border-top:1px solid rgba(241,244,250,.12)}.q:first-of-type{border-top:0}
 .q .t{font-weight:700}.q.err .t{color:var(--warn)}
 .opts{display:grid;gap:6px}
-.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(23,18,31,.35);background:#fff;padding:10px 12px;border-radius:2px;cursor:pointer;font-size:16px;line-height:1.35;min-height:44px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--soft);padding:10px 12px;border-radius:2px;cursor:pointer;font-size:16px;line-height:1.35;min-height:44px}
 .opt input{margin:3px 0 0;accent-color:var(--gold);flex:none;width:18px;height:18px}
-.opt:has(input:checked){border-color:var(--line);background:#FFF8E6;box-shadow:inset 3px 0 0 var(--gold2)}
-textarea,input[type=text]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:2px;padding:10px;background:#fff;color:var(--ink)}
+.opt:has(input:checked){border-color:var(--gold2);background:var(--hl);box-shadow:inset 3px 0 0 var(--gold2)}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:2px;padding:10px;background:var(--soft);color:var(--ink)}
 textarea{min-height:170px;resize:vertical}
 .nav{display:flex;gap:10px;margin-top:6px}
 button{font:inherit;font-size:17px;border:1px solid var(--line);border-radius:2px;padding:12px 16px;cursor:pointer;min-height:48px}
-.pri{flex:1;background:var(--ink);color:#FFF3D6}.sec{background:transparent;color:var(--ink)}
+.pri{flex:1;background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}
+.pri:disabled{opacity:.6;cursor:default}.sec{background:transparent;color:var(--ink)}
 button:focus-visible,.opt:focus-within{outline:2px solid var(--gold2);outline-offset:2px}
 .loi{color:var(--warn);font-size:15px}
 .kq{text-align:center;display:grid;gap:8px;padding:20px 14px}
 .kq .goi{font-size:44px;line-height:1;letter-spacing:.04em;color:var(--gold)}
 .kq .ten{font-size:20px;font-weight:700}
 .diem{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.diem div{border:1px solid rgba(23,18,31,.35);background:#fff;padding:8px 4px}.diem b{display:block;font-size:22px}.diem span{font-size:12.5px;color:var(--ink2)}
+.diem div{border:1px solid var(--line);background:var(--soft);padding:8px 4px}.diem b{display:block;font-size:22px}.diem span{font-size:12.5px;color:var(--ink2)}
 .goi-list{display:grid;gap:10px}
-.g{border:1px solid rgba(23,18,31,.35);background:#fff;padding:12px}.g.chon{border:2px solid var(--gold2);background:#FFF8E6}
+.g{border:1px solid var(--line);background:var(--soft);padding:12px}.g.chon{border:2px solid var(--gold2);background:var(--hl)}
 .g .gia{font-size:15px;color:var(--ink2)}.g .gia s{opacity:.7}.g .gia b{color:var(--ink)}
 ul{margin:0;padding-left:20px}li{margin:2px 0}
 .ok{color:var(--ok)}
@@ -50,7 +52,8 @@ ul{margin:0;padding-left:20px}li{margin:2px 0}
 </div>
 <script>
 /* ===== CẤU HÌNH — sửa ở đây =====
-   Ngưỡng điểm là ĐỀ XUẤT, chờ BOSS duyệt (xem SPAI-gia-va-diem-hoa-von-dao-tao.md mục 6). */
+   Ngưỡng điểm 8 / 12 / 18: BOSS DUYỆT 07/12/2026. Chính sách kèm theo: test bắt buộc trước khi đóng tiền;
+   học viên muốn gói cao hơn kết quả → cho học, chỉ cảnh báo; lớp dưới mức tối thiểu vẫn mở; kiểm tra lại cuối tháng để chuyển lớp. */
 const CFG={
   API_URL:"https://script.google.com/macros/s/AKfycbwaXKUsGfR5XsNBXaxyVGpnt3cPRlUV2_78fwatepOtRSZjDBv3F-dvo9Dk7K-lWKMR/exec",       // URL /exec của Apps Script apps-script/test-xep-lop.gs; để trống = ẩn nút gửi, chỉ còn nút chép
   P1_TOI_THIEU:8,   // Phần 1 dưới mức này -> BB
