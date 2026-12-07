@@ -62,7 +62,7 @@ const CFG={
   GOI:{
     BB:{ten:"Basic Begin",cho:"Người mới, chưa quen máy tính và công nghệ",tc:2000000,ud:1600000},
     P2P:{ten:"Project Practice Pro",cho:"Cá nhân, doanh nghiệp làm dự án thật của riêng mình",tc:3500000,ud:3200000},
-    "2M":{ten:"Master Mind",cho:"Nhóm, doanh nghiệp làm việc liên phòng ban, dự án lớn hoặc kèm 1-1",tc:5000000,ud:4800000}
+    "2M":{ten:"Master Mind",cho:"Nhóm, doanh nghiệp làm việc liên phòng ban, dự án lớn (kèm 1-1: liên hệ riêng 0974 393 727)",tc:5000000,ud:4800000}
   }
 };
 const MUC=["Chưa từng","Làm được nhưng phải hỏi","Tự làm thành thạo"];
@@ -155,9 +155,11 @@ function veKetQua(){
   <h3>Các gói học (4 buổi / tháng, mỗi tuần 1 buổi)</h3><div class="goi-list">${
     Object.entries(CFG.GOI).map(([ma,x])=>`<div class="g ${ma===k.goi?"chon":""}"><b>${ma} — ${x.ten}</b>${ma===k.goi?' <span class="ok">✓ gợi ý cho bạn</span>':""}<p class="muted">${x.cho}</p>
     <p class="gia">Ưu đãi <b>${tien(x.ud)}</b> · giá gốc <s>${tien(x.tc)}</s></p></div>`).join("")}</div>
-  <p class="muted">Gửi kết quả cho giảng viên để được xếp lớp:</p>
+  ${CFG.API_URL?`<div class="nav"><button class="pri" id="dangky">Đăng ký học gói ${k.goi} →</button></div>
+  <p class="muted" style="font-size:14.5px">Kết quả test được gửi kèm để giảng viên xếp lớp. Ở bước sau bạn vẫn chọn được gói khác.</p>`:""}
+  <p class="muted">Hoặc chỉ gửi kết quả cho giảng viên để được tư vấn:</p>
   ${CFG.API_URL?`<input type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-  <div class="nav"><button class="pri" id="gui" ${S.daGui?"disabled":""}>${S.daGui?"Đã gửi kết quả":"Gửi kết quả cho giảng viên"}</button></div>
+  <div class="nav"><button class="sec" id="gui" ${S.daGui?"disabled":""}>${S.daGui?"Đã gửi kết quả":"Gửi kết quả cho giảng viên"}</button></div>
   <p id="trangthai" class="${S.daGui?"ok":"muted"}">${S.daGui?`Đã gửi · mã ${esc(S.daGui)}. Giảng viên sẽ liên hệ xếp lớp${S.lienhe?" qua số "+esc(S.lienhe):""}.`:S.lienhe?"":"Bạn chưa để lại số điện thoại. Giảng viên chỉ liên hệ được nếu bạn gửi kèm kết quả qua Zalo."}</p>`:""}
   <div class="nav"><button class="${CFG.API_URL?"sec":"pri"}" id="chep">Sao chép kết quả</button></div><p class="ok" id="dachep" hidden>Đã chép — dán vào tin nhắn Zalo gửi giảng viên.</p>
   <div class="nav"><button class="sec" data-di="-1">Sửa câu trả lời</button><button class="sec" id="lamlai">Làm lại từ đầu</button></div></div>`;
@@ -174,6 +176,14 @@ function thuThap(){ // đọc ô đang hiện vào S, trả về danh sách câu
   if(b==="p3"){P3.forEach(c=>{const r=document.querySelector(`input[name="p3-${c.id}"]:checked`);if(r)S.p3[c.id]=r.value;else thieu.push(`q-p3-${c.id}`)});S.muctieu=$("#muctieu").value.trim()}
   if(thieu.length===0&&b!=="gioi-thieu")S.daGui="";
   luu();return thieu;
+}
+/* Đăng ký học: gửi kết quả test trước (trang đăng ký bắt buộc tìm thấy kết quả test), rồi chuyển sang /dang-ky/ điền sẵn SĐT hoặc mã test + gói gợi ý */
+async function dangKyHoc(){
+  const nut=$("#dangky"),k=ketQua();
+  if(!S.daGui||!/^T\d{14}$/.test(S.daGui)&&!S.lienhe){nut.disabled=true;nut.textContent="Đang gửi kết quả test…";await guiKetQua();
+    if(!S.daGui){const n=$("#dangky");if(n){n.disabled=false;n.textContent="Đăng ký học gói "+k.goi+" →"}return}}
+  const q=S.lienhe?sdt(S.lienhe):S.daGui;
+  location.href="../dang-ky/?sdt="+encodeURIComponent(q)+"&goi="+encodeURIComponent(k.goi);
 }
 async function guiKetQua(){
   const nut=$("#gui"),tt=$("#trangthai"),k=ketQua();
@@ -204,6 +214,7 @@ document.addEventListener("click",e=>{
       .finally(()=>{$("#dachep").hidden=false});}
   if(e.target.id==="lamlai"){localStorage.removeItem(KHOA);S=MOI();veBuoc()}
   if(e.target.id==="gui")guiKetQua();
+  if(e.target.id==="dangky")dangKyHoc();
 });
 document.addEventListener("change",e=>{const q=e.target.closest(".q");if(q)q.classList.remove("err")});
 veBuoc();
