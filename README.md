@@ -40,6 +40,7 @@ Trang thư mời và đăng ký khoá **"Thiết lập AI Agent System Action"**
 | `lab/index.html` | Phòng Lab AI Agentic — lộ trình 3 buổi, sơ đồ nguyên lý, phòng mô phỏng, Agent Builder, kiểm tra |
 | `lab/sandbox/index.html` | Sandbox buổi 3 — định tuyến model rẻ trước, leo thang khi cần + giám sát token |
 | `lab/sandbox/huong-dan.html` | Hướng dẫn nhiều tài khoản + model AI miễn phí, đúng luật |
+| `lab/slides/*.pptx` | Bộ slide giảng dạy: tổng quan, buổi 1–3, GitHub + Docker + back-end AI Agentic |
 
 ## Phòng Lab AI Agentic (`/lab/`)
 
@@ -48,6 +49,14 @@ Nội dung trước đây ở `ai-lab.acgentic.com` (repo cũ đã gỡ), chuy�
 - Phòng Lab: <https://ai-practical.acgentic.com/lab/>
 - Sandbox buổi 3: <https://ai-practical.acgentic.com/lab/sandbox/>
 - Hướng dẫn: <https://ai-practical.acgentic.com/lab/sandbox/huong-dan.html>
+
+Bộ slide (tải về, mở bằng PowerPoint / Keynote / Google Slides):
+
+- [Tổng quan AI Agentic GLD](lab/slides/AC-LAB-AI-Agentic-GLD.pptx)
+- [Buổi 1 — Thiết lập AI Agentic](lab/slides/AC-LAB-Buoi-1-Thiet-lap-AI-Agentic.pptx)
+- [Buổi 2 — Luồng dữ liệu AI Agentic](lab/slides/AC-LAB-Buoi-2-Luong-du-lieu-AI-Agentic.pptx)
+- [Buổi 3 — Sandbox & giám sát token](lab/slides/AC-LAB-Buoi-3-Sandbox-Giam-sat-Token.pptx)
+- [GitHub + Docker + back-end AI Agentic](lab/slides/AC-LAB-GitHub-Docker-Backend-AI-Agentic.pptx)
 
 Nguồn gốc nằm trong kho AtinCaptain, thư mục `Projects/GLDEV/AC-LAB-AI-Agentic/`; mọi liên kết `ai-lab.acgentic.com` đã đổi thành đường dẫn tương đối.
 
