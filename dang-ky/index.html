@@ -1,0 +1,306 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Đăng ký học — Đào tạo AI Agent SPAI</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Đăng ký và thanh toán gói học AI Agent: Basic Begin, Project Practice Pro, Master Mind."></head><body><style>
+/* Cùng bộ màu trang thư mời + test: nền xanh đêm logo SPAI (#070E1C), chữ sáng, nút vàng #FFD45C, khung điện thoại 440px */
+:root{--bg:#070E1C;--bg2:#0B1A33;--card:#0F1F3A;--ink:#F1F4FA;--ink2:#A9B6CC;--gold:#FFD45C;--gold2:#FFD45C;--gold3:#FFE38A;--line:#2E4470;--ok:#6AF7E8;--warn:#FF8A7A;
+--btn-bg:#FFD45C;--btn-fg:#070E1C;--soft:#0B1A33;--hl:#182B4D;--f:"Times New Roman",Times,"Liberation Serif",serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:440px;margin:0 auto;padding:0 16px 40px;background:linear-gradient(180deg,var(--bg2),var(--bg) 340px);min-height:100vh}
+@media (min-width:520px){body{background:radial-gradient(ellipse at top,#0E1B33,#04070E)}.page{box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.5);margin-block:24px;min-height:0}}
+h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}h1{font-size:30px;line-height:1.1}h2{font-size:23px;line-height:1.2}h3{font-size:18px}
+p{margin:0}a{color:var(--gold)}
+.cap{font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:center;padding-block:14px;border-bottom:1px solid var(--line);font-size:13px;letter-spacing:.14em}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:14px}.steps i{height:5px;background:var(--soft);border:1px solid var(--line)}.steps i.on{background:var(--gold2);border-color:var(--gold2)}
+.stack{display:grid;gap:14px;padding-block:20px}
+.box{border:1px solid var(--line);background:var(--card);border-radius:2px;padding:14px;display:grid;gap:8px}
+.muted{color:var(--ink2);font-size:15.5px}.small{font-size:14px}
+label.f{display:grid;gap:5px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+input[type=text],input[type=email],input[type=tel]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:2px;padding:11px;background:var(--soft);color:var(--ink);text-transform:none;letter-spacing:0}
+input[aria-invalid=true]{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:16px;cursor:pointer}.chk input{width:18px;height:18px;margin-top:3px;accent-color:var(--gold)}
+button,.btn{font:inherit;font-size:17px;border:1px solid var(--line);border-radius:2px;padding:12px 16px;cursor:pointer;min-height:48px;text-align:center;text-decoration:none;display:inline-block}
+.pri{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg);font-weight:700}.pri:disabled{opacity:.55;cursor:wait}
+.sec{background:transparent;color:var(--ink)}
+.nav{display:flex;gap:10px}.nav .pri{flex:1}
+button:focus-visible,a:focus-visible,.opt:focus-within{outline:2px solid var(--gold2);outline-offset:2px}
+.loi{color:var(--warn);font-size:15px}.ok{color:var(--ok)}
+.canh{border:1px solid var(--warn);background:rgba(255,138,122,.08);padding:12px;font-size:15.5px}
+.goi{display:grid;gap:10px}
+.opt{display:grid;gap:4px;border:1px solid var(--line);background:var(--soft);padding:12px;border-radius:2px;cursor:pointer;position:relative}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt:has(input:checked){border:2px solid var(--gold2);background:var(--hl);padding:11px}
+.opt:has(input:disabled){opacity:.45;cursor:not-allowed}
+.opt b{font-size:18px}.opt .gia{font-size:15px;color:var(--ink2)}.opt .gia b{font-size:15px;color:var(--ink)}.opt .gia s{opacity:.75}
+.tag{position:absolute;top:10px;right:10px;font-size:12px;letter-spacing:.06em;background:var(--btn-bg);color:var(--btn-fg);padding:1px 7px;font-weight:700}
+.lop2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.buoi{font-size:14px;color:var(--ink2)}
+.tom{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15.5px;margin:0}.tom dt{color:var(--gold);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;padding-top:3px}.tom dd{margin:0}
+/* thanh toán */
+.qrbig{width:228px;height:228px;margin:0 auto;border:1px solid var(--line);background:#fff;padding:8px;display:grid;place-items:center}
+.qrbig img,.qrbig canvas{width:210px!important;height:210px!important;display:block}
+.qrbtns{display:grid;grid-template-columns:1fr auto;gap:8px}
+.amount{font-size:26px;font-weight:700;color:var(--gold)}
+.copy{font:600 13px var(--f);border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:3px 9px;margin-left:6px;cursor:pointer;min-height:0}
+.waiting{display:flex;gap:10px;align-items:center;font-size:14.5px;border:1px dashed var(--gold);padding:10px 12px;background:var(--hl)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--gold);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+.qrz{width:196px;height:196px;margin:0 auto;background:#fff;padding:8px;display:grid;place-items:center}.qrz img,.qrz canvas{width:180px!important;height:180px!important}
+/* bảng chọn ngân hàng */
+.banks{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:520px){.banks{align-items:center}}
+.sheet{width:100%;max-width:440px;max-height:94vh;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.x{font:400 28px/1 var(--f);background:none;border:1px solid var(--line);width:40px;height:40px;min-height:0;padding:0;cursor:pointer;color:var(--ink)}
+.bank-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.bank{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font:15px/1.25 var(--f);color:var(--ink);text-align:left;position:relative;min-height:60px}
+.bank img{width:36px;height:36px;border-radius:8px;object-fit:cover;background:#1E2E4D;flex:none}
+.bank .tag{top:3px;right:3px;font-size:10px;padding:0 4px}
+.trang{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.trang button{min-height:40px;min-width:40px;padding:6px 10px;font-size:15px;background:var(--soft);color:var(--ink)}.trang button.on{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}.trang button:disabled{opacity:.35;cursor:default}
+.foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2);text-align:center}
+</style>
+<div class="page">
+  <div class="top"><b>SPAI · ĐÀO TẠO AI AGENT</b><span>Đăng ký học</span></div>
+  <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <main id="man"></main>
+  <div class="foot">Công ty TNHH Giải Pháp Công Nghệ SPAI · Hỗ trợ 0974 393 727</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ===== CẤU HÌNH — chính sách BOSS duyệt 07/12/2026 (SPAI-gia-va-diem-hoa-von-dao-tao.md mục 7.3). Giá + chỗ do máy chủ quyết, đây chỉ để hiển thị. ===== */
+const CFG={
+  API_URL:"https://script.google.com/macros/s/AKfycbwaXKUsGfR5XsNBXaxyVGpnt3cPRlUV2_78fwatepOtRSZjDBv3F-dvo9Dk7K-lWKMR/exec",
+  BANK:{bin:"970422",account:"0974393727",name:"TON BINH TINH",label:"MB Bank",code:"mb"},
+  HET_UU_DAI:"2026-12-31", HOTLINE:"0974 393 727", HOLD_GIO:24,
+  GOI:{BB:{ten:"Basic Begin",cho:"Người mới, chưa quen máy tính và công nghệ",tc:2000000,ud:1600000,max:10},
+       P2P:{ten:"Project Practice Pro",cho:"Cá nhân, doanh nghiệp làm dự án thật của riêng mình",tc:3500000,ud:3200000,max:8},
+       "2M":{ten:"Master Mind",cho:"Nhóm, doanh nghiệp làm việc liên phòng ban, dự án lớn",tc:5000000,ud:4800000,max:6}},
+  LOP:{BB:[["BB-A",1],["BB-B",4]],P2P:[["P2P-A",2],["P2P-B",5]],"2M":[["2M-A",3],["2M-B",6]]},
+  GIO:"21:00 – 22:30"
+};
+const HANG={BB:1,P2P:2,"2M":3}, THU=["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tien=n=>Number(n).toLocaleString("vi-VN")+" đ", pad=n=>String(n).padStart(2,"0");
+const ngay=s=>{const d=new Date(s+"T00:00:00Z");return THU[d.getUTCDay()]+" "+s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4)};
+const ngayNgan=s=>s.slice(8,10)+"/"+s.slice(5,7);
+const homNayVN=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+const sdt=v=>{let p=String(v||"").replace(/\D/g,"");if(/^84\d{9,10}$/.test(p))p="0"+p.slice(2);return p};
+const KHOA="spaiDK:v1";
+const MOI=()=>({b:0,q:"",test:null,goi:"",lop:"",batDau:"",buoi:[],ten:"",sdt:"",email:"",tenDN:"",hoaDon:false,mst:"",diaChi:"",tiep:null,pay:null});
+let S=Object.assign(MOI(),JSON.parse(localStorage.getItem(KHOA)||"null")||{});
+const luu=()=>localStorage.setItem(KHOA,JSON.stringify(S));
+async function api(q,body){
+  const u=CFG.API_URL+(body?"":"?"+new URLSearchParams(q));
+  let r;try{r=await(await fetch(u,body?{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}:{})).json()}
+  catch(e){return{ok:false,error:"Mất kết nối hoặc máy chủ đang bận, vui lòng thử lại."}}
+  return r||{ok:false,error:"Máy chủ không trả lời"}}
+
+/* ===== vẽ từng bước ===== */
+function ve(giuCuon){const y=scrollY;
+  document.querySelectorAll(".steps i").forEach((x,i)=>x.classList.toggle("on",i<=S.b));
+  const h=[veTest,veGoi,veThongTin,veThanhToan][S.b]();$("#man").innerHTML=h;scrollTo(0,giuCuon?y:0);sauVe()}
+
+function veTest(){
+  if(S.tiep)return veTiep();
+  return `<div class="stack"><p class="cap">Bước 1 / 4 · Kết quả test</p><h1>Đăng ký học AI Agent</h1>
+  <p class="muted">Mỗi học viên làm bài test xếp lớp trước khi đăng ký (10 phút), để vào lớp có trình độ tương đồng. Nhập số điện thoại bạn đã dùng khi làm test, hoặc mã test (dạng T…).</p>
+  <label class="f">Số điện thoại hoặc mã test<input type="text" id="q" value="${esc(S.q)}" inputmode="tel" autocomplete="tel"></label>
+  <p class="loi" id="loi" hidden></p><div id="chuaTest" hidden class="box"><p id="chuaTestChu"></p><a class="btn pri" href="../phan-lop/">Làm test xếp lớp (10 phút)</a></div>
+  <div class="nav"><button class="pri" id="timTest">Tìm kết quả test</button></div>
+  <p class="muted small">Kèm 1-1 theo nhu cầu riêng: liên hệ ${CFG.HOTLINE}.</p></div>`}
+function veTiep(){const t=S.tiep;
+  return `<div class="stack"><p class="cap">Học tiếp tháng sau</p><h1>Giữ lớp ${esc(t.lop)}</h1>
+  <div class="box"><dl class="tom"><dt>Gói</dt><dd>${esc(t.goi)} · ${esc(CFG.GOI[t.goi].ten)}</dd><dt>Lớp</dt><dd>${esc(t.lop)} · ${THU[thuLop(t.lop)]} ${CFG.GIO}</dd>
+  <dt>4 buổi</dt><dd>${t.buoi.map(ngayNgan).join(" · ")}</dd><dt>Học phí</dt><dd><b>${tien(t.fee)}</b> (giữ mức đang học)</dd></dl></div>
+  <div class="nav"><button class="pri" id="tiepOk">Tiếp tục</button></div></div>`}
+const thuLop=ma=>{for(const g in CFG.LOP)for(const[l,t]of CFG.LOP[g])if(l===ma)return t;return 0};
+
+function giaHien(g){const u=homNayVN()<=CFG.HET_UU_DAI,x=CFG.GOI[g];
+  return u?`Ưu đãi <b>${tien(x.ud)}</b> · giá gốc <s>${tien(x.tc)}</s>`:`<b>${tien(x.tc)}</b>`}
+function veGoi(){const tg=S.test&&S.test.goi;
+  const cao=S.goi&&tg&&HANG[S.goi]>HANG[tg];
+  return `<div class="stack"><p class="cap">Bước 2 / 4 · Chọn gói và lớp</p><h2>Gói học (4 buổi / tháng, mỗi tuần 1 buổi)</h2>
+  ${tg?`<p class="muted">Kết quả test ngày ${esc(S.test.ngay.split("-").reverse().join("/"))} gợi ý gói <b class="ok">${esc(tg)}</b>.</p>`:""}
+  <div class="goi">${Object.entries(CFG.GOI).map(([g,x])=>`<label class="opt"><input type="radio" name="goi" value="${g}" ${S.goi===g?"checked":""}>${g===tg?'<span class="tag">Gợi ý</span>':""}
+    <b>${g} — ${x.ten}</b><span class="muted small">${x.cho}</span><span class="gia">${giaHien(g)}</span></label>`).join("")}</div>
+  ${cao?`<div class="canh">Bạn chọn gói <b>${esc(S.goi)}</b>, cao hơn gói test gợi ý (<b>${esc(tg)}</b>). Bạn vẫn đăng ký được, nhưng nội dung có thể nhanh và khó hơn so với nền tảng hiện tại. Có thể học gói ${esc(tg)} trước rồi lên gói sau 1 tháng.</div>`:""}
+  ${S.goi?`<h3>Chọn lớp</h3><div class="lop2">${CFG.LOP[S.goi].map(([l,t])=>`<label class="opt"><input type="radio" name="lop" value="${l}" ${S.lop===l?"checked":""}><b>Lớp ${l.slice(-1)}</b><span class="buoi">${THU[t]} · ${CFG.GIO}</span></label>`).join("")}</div>`:""}
+  ${S.lop?`<h3>Ngày bắt đầu</h3><p class="muted small">Học 4 buổi liên tiếp, mỗi tuần 1 buổi, online qua Jitsi Meet. Tối đa ${CFG.GOI[S.goi].max} học viên mỗi buổi.</p><div class="goi" id="ngayDs"><p class="muted">Đang tải lịch…</p></div>`:""}
+  <p class="loi" id="loi" hidden></p>
+  <div class="nav"><button class="sec" id="lui">Quay lại</button><button class="pri" id="toiB3" ${S.batDau?"":"disabled"}>Tiếp</button></div></div>`}
+function veThongTin(){const g=CFG.GOI[S.goi]||{};
+  return `<div class="stack"><p class="cap">Bước 3 / 4 · Thông tin học viên</p><h2>Thông tin học viên</h2>
+  <div class="box"><dl class="tom"><dt>Gói</dt><dd>${esc(S.goi)} · ${esc(g.ten||"")}</dd><dt>Lớp</dt><dd>${esc(S.lop)} · ${THU[thuLop(S.lop)]} ${CFG.GIO}</dd>
+  <dt>4 buổi</dt><dd>${S.buoi.map(ngayNgan).join(" · ")}</dd><dt>Học phí</dt><dd><b>${S.tiep?tien(S.tiep.fee):(homNayVN()<=CFG.HET_UU_DAI?tien(g.ud):tien(g.tc))}</b></dd></dl></div>
+  <label class="f">Họ và tên<input type="text" id="ten" value="${esc(S.ten)}" autocomplete="name"></label>
+  <label class="f">Số điện thoại<input type="tel" id="sdt" value="${esc(S.sdt)}" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"></label>
+  <label class="f">Email (nhận xác nhận + lịch học)<input type="email" id="email" value="${esc(S.email)}" autocomplete="email"></label>
+  <label class="f">Tên doanh nghiệp (không bắt buộc)<input type="text" id="tenDN" value="${esc(S.tenDN)}" autocomplete="organization"></label>
+  <label class="chk"><input type="checkbox" id="hoaDon" ${S.hoaDon?"checked":""}><span>Cần xuất hoá đơn cho doanh nghiệp</span></label>
+  <div id="hdBox" ${S.hoaDon?"":"hidden"} class="stack" style="padding:0"><label class="f">Mã số thuế<input type="text" id="mst" value="${esc(S.mst)}" inputmode="numeric"></label>
+  <label class="f">Địa chỉ doanh nghiệp<input type="text" id="diaChi" value="${esc(S.diaChi)}" autocomplete="street-address"></label></div>
+  <input type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+  <div class="box small muted"><b style="color:var(--ink)">Quy định</b>
+    <span>• Đăng ký chỉ giữ chỗ khi đã chuyển khoản. Quá ${CFG.HOLD_GIO} giờ chưa chuyển khoản, đăng ký tự huỷ.</span>
+    <span>• Huỷ trước buổi 1: hoàn 100% học phí. Sau buổi 1: không hoàn, được chuyển sang lớp khác trong tháng.</span>
+    <span>• Trước buổi 4 ba ngày, SPAI gửi email để bạn học tiếp tháng sau, giữ nguyên lớp và mức học phí.</span></div>
+  <p class="loi" id="loi" hidden></p>
+  <div class="nav"><button class="sec" id="lui">Quay lại</button><button class="pri" id="xacNhan">Xác nhận & thanh toán</button></div></div>`}
+function veThanhToan(){const p=S.pay;if(!p)return"";
+  if(p.step==="done"||p.step==="hold")return veXong();
+  if(p.step==="huy")return `<div class="stack"><p class="cap">Đăng ký đã huỷ</p><h2>Quá ${CFG.HOLD_GIO} giờ chưa chuyển khoản</h2><p class="muted">Đăng ký ${esc(p.id)} đã tự huỷ. Nếu bạn đã chuyển khoản, gọi ${CFG.HOTLINE} để SPAI kiểm tra.</p><div class="nav"><button class="pri" id="lamLai">Đăng ký lại</button></div></div>`;
+  const han=new Date((p.at||Date.now())+CFG.HOLD_GIO*3600e3),hanChu=pad(han.getHours())+":"+pad(han.getMinutes())+" "+pad(han.getDate())+"/"+pad(han.getMonth()+1);
+  return `<div class="stack"><p class="cap">Bước 4 / 4 · Thanh toán</p><h2>Lớp ${esc(p.lop)} · ${esc(p.goi)}</h2>
+  <p class="muted small">${p.buoi.map(ngayNgan).join(" · ")} · ${CFG.GIO}</p>
+  <div class="qrbig" id="qrBig"></div>
+  <div class="qrbtns"><button class="pri" id="btnBank">Chuyển khoản</button><button class="sec" id="btnSaveQr">Lưu ảnh QR</button></div>
+  <div class="box"><dl class="tom"><dt>Số tiền</dt><dd class="amount">${tien(p.fee)}</dd>
+    <dt>Nội dung</dt><dd><b id="memo">${esc(p.memo)}</b> <button class="copy" id="cpMemo">Chép</button></dd>
+    <dt>Tài khoản</dt><dd>${CFG.BANK.label} · <b>${CFG.BANK.account}</b> <button class="copy" id="cpAcc">Chép</button><br>${CFG.BANK.name}</dd></dl>
+    <p class="muted small">Ghi đúng nội dung để hệ thống tự xác nhận. Chuyển trước <b>${hanChu}</b>, sau đó đăng ký tự huỷ.</p></div>
+  <p class="waiting"><span class="dot"></span><span id="choTien">${p.daBao?"Đã ghi nhận bạn báo chuyển khoản. Đang chờ tiền về…":"Đang chờ tiền về, trang tự cập nhật khi nhận được."}</span></p>
+  <div class="nav"><button class="sec" id="daCK" ${p.daBao?"disabled":""}>Tôi đã chuyển khoản</button></div>
+  <p class="muted small">Mã đăng ký ${esc(p.id)}. Đóng trang vẫn được — mở lại trang này trên cùng máy để xem trạng thái.</p></div>`}
+function veXong(){const p=S.pay;
+  return `<div class="stack"><p class="cap">Hoàn tất</p><h2 class="ok">${p.step==="hold"?"Đã nhận học phí":"Đăng ký thành công"}</h2>
+  ${p.step==="hold"?`<div class="canh">SPAI đã nhận ${tien(p.fee)}, nhưng lớp ${esc(p.lop)} vừa đủ chỗ ở một buổi. SPAI sẽ gọi bạn trong hôm nay để xếp ngày khác hoặc hoàn tiền.</div>`:
+  `<p class="muted">SPAI đã nhận ${tien(p.fee)}. Email xác nhận kèm lịch 4 buổi và link phòng học đã gửi tới hộp thư của bạn (xem cả mục Spam / Quảng cáo).</p>`}
+  <div class="box"><dl class="tom"><dt>Mã</dt><dd>${esc(p.id)}</dd><dt>Lớp</dt><dd>${esc(p.lop)} · ${THU[thuLop(p.lop)]} ${CFG.GIO}</dd><dt>4 buổi</dt><dd>${p.buoi.map(ngayNgan).join(" · ")}</dd></dl></div>
+  ${p.step==="done"?(p.zalo?`<div class="box" style="text-align:center"><span class="cap">Vào nhóm Zalo của lớp</span><div class="qrz" id="qrZalo"></div><a class="btn pri" href="${esc(p.zalo)}" target="_blank" rel="noopener">Vào nhóm Zalo</a></div>`
+   :`<p class="muted small">SPAI sẽ gửi link nhóm Zalo của lớp trước buổi 1.</p>`):""}
+  <div class="nav"><button class="sec" id="lamLai">Đăng ký thêm lớp khác</button></div></div>`}
+
+/* ===== gắn sự kiện sau khi vẽ ===== */
+let poll=null;
+function sauVe(){clearInterval(poll);
+  const on=(id,f)=>{const e=$("#"+id);if(e)e.onclick=f};
+  on("timTest",timTest);on("tiepOk",()=>{S.goi=S.tiep.goi;S.lop=S.tiep.lop;S.batDau=S.tiep.batDau;S.buoi=S.tiep.buoi;S.b=2;luu();ve()});
+  on("lui",()=>{S.b=Math.max(0,S.b-(S.tiep&&S.b===2?2:1));luu();ve()});
+  on("toiB3",()=>{if(!S.batDau)return;S.b=2;if(!S.sdt&&/^0\d{9,10}$/.test(sdt(S.q)))S.sdt=sdt(S.q);luu();ve()});
+  on("xacNhan",xacNhan);on("lamLai",()=>{const giu={ten:S.ten,sdt:S.sdt,email:S.email,tenDN:S.tenDN,q:S.q,test:S.test};S=Object.assign(MOI(),giu,{b:S.test?1:0});luu();ve()});
+  on("btnBank",openBanks);on("btnSaveQr",saveQr);on("daCK",baoCK);
+  on("cpMemo",e=>chep(S.pay.memo,e.target));on("cpAcc",e=>chep(CFG.BANK.account,e.target));
+  const q=$("#q");if(q)q.onkeydown=e=>{if(e.key==="Enter")timTest()};
+  document.querySelectorAll('input[name=goi]').forEach(x=>x.onchange=()=>{S.goi=x.value;S.lop="";S.batDau="";S.buoi=[];luu();ve(true)});
+  document.querySelectorAll('input[name=lop]').forEach(x=>x.onchange=()=>{S.lop=x.value;S.batDau="";S.buoi=[];luu();ve(true)});
+  const hd=$("#hoaDon");if(hd)hd.onchange=()=>{$("#hdBox").hidden=!hd.checked};
+  if(S.b===1&&S.lop)taiLich();
+  if(S.b===3&&S.pay){if(S.pay.step==="pay"){veQR();kiemTT();poll=setInterval(kiemTT,8000)}else if(S.pay.step==="done"&&S.pay.zalo)veQRZalo()}}
+function baoLoi(t){const l=$("#loi");if(l){l.textContent=t;l.hidden=!t}}
+
+async function timTest(){const q=$("#q").value.trim();S.q=q;luu();baoLoi("");$("#chuaTest").hidden=true;
+  if(!/^T\d{14}$/i.test(q)&&!/^0\d{9,10}$/.test(sdt(q))){baoLoi("Nhập số điện thoại (10–11 số) hoặc mã test dạng T + 14 số.");return}
+  const n=$("#timTest");n.disabled=true;n.textContent="Đang tìm…";
+  const r=await api({action:"test",q:/^T/i.test(q)?q.toUpperCase():sdt(q)});
+  n.disabled=false;n.textContent="Tìm kết quả test";
+  if(r.ok&&!CFG.GOI[r.goi]){baoLoi("Hệ thống đăng ký đang cập nhật, vui lòng thử lại sau hoặc gọi "+CFG.HOTLINE+".");return}
+  if(r.ok){S.test={goi:r.goi,ma:r.ma,ngay:r.ngay};if(!S.goi)S.goi=r.goi;S.b=1;luu();ve();return}
+  if(r.error==="KHONG_CO_TEST"||r.error==="TEST_HET_HAN"){$("#chuaTestChu").textContent=r.error==="KHONG_CO_TEST"?"Chưa thấy kết quả test cho số / mã này. Nếu đã làm test, kiểm tra bạn đã bấm \"Gửi kết quả cho giảng viên\" và để lại số điện thoại chưa.":"Kết quả test của bạn đã quá 30 ngày. Vui lòng làm lại test để xếp lớp đúng trình độ hiện tại.";$("#chuaTest").hidden=false;return}
+  baoLoi(r.error||"Chưa tìm được, thử lại sau.")}
+
+async function taiLich(){const box=$("#ngayDs");const lop=S.lop;
+  const r=await api({action:"lich",lop});if(S.lop!==lop||!$("#ngayDs"))return;
+  if(!r.ok){box.innerHTML=`<p class="loi">${esc(r.error||"Không tải được lịch")}</p>`;return}
+  if(S.batDau&&!r.ngay.some(x=>x.batDau===S.batDau&&x.con>0)){S.batDau="";S.buoi=[];luu();$("#toiB3").disabled=true}
+  box.innerHTML=r.ngay.map(x=>`<label class="opt"><input type="radio" name="ngay" value="${x.batDau}" ${S.batDau===x.batDau?"checked":""} ${x.con>0?"":"disabled"}>
+    <b>${ngay(x.batDau)}</b><span class="buoi">4 buổi: ${x.buoi.map(ngayNgan).join(" · ")}</span><span class="${x.con>0?"ok":"loi"} small">${x.con>0?"Còn "+x.con+" chỗ":"Đã đủ học viên"}</span></label>`).join("");
+  document.querySelectorAll('input[name=ngay]').forEach(i=>i.onchange=()=>{const x=r.ngay.find(y=>y.batDau===i.value);S.batDau=x.batDau;S.buoi=x.buoi;luu();$("#toiB3").disabled=false})}
+
+async function xacNhan(){baoLoi("");
+  const v=id=>$("#"+id).value.trim();
+  S.ten=v("ten");S.sdt=sdt(v("sdt"));S.email=v("email");S.tenDN=v("tenDN");S.hoaDon=$("#hoaDon").checked;S.mst=v("mst");S.diaChi=v("diaChi");luu();
+  const sai=[];
+  if(S.ten.length<2)sai.push(["ten","Nhập họ tên"]);
+  if(!/^0\d{9,10}$/.test(S.sdt))sai.push(["sdt","Số điện thoại 10–11 số, bắt đầu bằng 0"]);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email))sai.push(["email","Email chưa đúng"]);
+  if(S.hoaDon&&!/^\d{10}(-\d{3})?$/.test(S.mst.replace(/\s/g,"")))sai.push(["mst","Mã số thuế 10 số (hoặc 10 số-3 số)"]);
+  if(S.hoaDon&&S.tenDN.length<2)sai.push(["tenDN","Cần hoá đơn thì nhập tên doanh nghiệp"]);
+  if(S.hoaDon&&S.diaChi.length<5)sai.push(["diaChi","Cần hoá đơn thì nhập địa chỉ doanh nghiệp"]);
+  document.querySelectorAll("input[aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"));
+  if(sai.length){sai.forEach(([id])=>$("#"+id).setAttribute("aria-invalid","true"));baoLoi(sai.map(x=>x[1]).join(". ")+".");$("#"+sai[0][0]).focus();return}
+  const n=$("#xacNhan");n.disabled=true;n.textContent="Đang giữ đăng ký…";
+  const r=await api(null,{action:"dangky",ten:S.ten,sdt:S.sdt,email:S.email,tenDN:S.tenDN,hoaDon:S.hoaDon,mst:S.mst,diaChi:S.diaChi,
+    goi:S.goi,lop:S.lop,batDau:S.batDau,maTest:S.test&&S.test.ma,tiep:S.tiep&&S.tiep.tu,website:$("#website").value});
+  n.disabled=false;n.textContent="Xác nhận & thanh toán";
+  if(!r.ok){baoLoi(r.error==="KHONG_CO_TEST"?"Chưa thấy kết quả test cho số này, vui lòng làm test trước.":r.error==="TEST_HET_HAN"?"Kết quả test đã quá 30 ngày, vui lòng làm lại test.":(r.error||"Chưa đăng ký được, thử lại."));return}
+  S.pay={id:r.id,memo:r.memo,fee:r.fee,lop:r.lop,goi:r.goi,buoi:r.buoi,at:r.at||Date.now(),step:"pay"};S.b=3;luu();ve()}
+
+/* ===== VietQR động (EMVCo) — cùng cách tạo mã với trang thư mời ===== */
+function tlv(id,v){return id+pad(v.length)+v}
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
+function vietqr(memo,fee){const acc=tlv("00","A000000727")+tlv("01",tlv("00",CFG.BANK.bin)+tlv("01",CFG.BANK.account))+tlv("02","QRIBFTTA");
+  const p=tlv("00","01")+tlv("01","12")+tlv("38",acc)+tlv("53","704")+tlv("54",String(fee))+tlv("58","VN")+tlv("62",tlv("08",memo))+"6304";return p+crc16(p)}
+function veQR(){const b=$("#qrBig");if(!b)return;b.innerHTML="";if(window.QRCode)new QRCode(b,{text:vietqr(S.pay.memo,S.pay.fee),width:420,height:420,colorDark:"#070E1C",colorLight:"#FFFFFF",correctLevel:QRCode.CorrectLevel.M});
+  else b.innerHTML='<span style="color:#3A4660;font-size:13px;text-align:center">Không tải được mã QR. Chuyển khoản theo thông tin bên dưới.</span>'}
+function veQRZalo(){const b=$("#qrZalo");if(b&&window.QRCode)new QRCode(b,{text:S.pay.zalo,width:360,height:360,colorDark:"#070E1C",colorLight:"#FFFFFF",correctLevel:QRCode.CorrectLevel.M})}
+async function kiemTT(){const p=S.pay;if(!p||p.step!=="pay")return;
+  const r=await api({action:"status",id:p.id});if(!r.ok&&r.error!=="NOT_FOUND")return;if(S.pay!==p)return;
+  if(r.status==="PAID"||r.status==="PAID_HOLD"){p.step=r.status==="PAID"?"done":"hold";if(r.zalo)p.zalo=r.zalo;dongBanks();luu();ve()}
+  else if(r.status==="CANCELLED"||r.error==="NOT_FOUND"){p.step="huy";dongBanks();luu();ve()}}
+async function baoCK(){const n=$("#daCK");n.disabled=true;const r=await api(null,{action:"paid",id:S.pay.id});
+  if(r.ok){S.pay.daBao=true;luu();$("#choTien").textContent="Đã ghi nhận bạn báo chuyển khoản. Đang chờ tiền về…";if(r.status!=="PENDING")kiemTT()}else n.disabled=false}
+async function chep(t,btn){let ok=false;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
+  if(!ok){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(e){}a.remove()}
+  btn.textContent=ok?"Đã chép":"Nhấn giữ để chép";if(ok)setTimeout(()=>{if(btn.isConnected)btn.textContent="Chép"},2500)}
+
+/* ===== mở app ngân hàng (deeplink VietQR) — danh sách chia trang 10 app/trang ===== */
+const OS=/Android/i.test(navigator.userAgent)?"android":(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))?"ios":"android";
+const MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const INAPP=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
+const BANK_FALLBACK=[["mb","MB Bank",1],["icb","VietinBank iPay",1],["bidv","BIDV SmartBanking",1],["acb","ACB ONE",1],["ocb","OCB OMNI",1],["vcb","Vietcombank",0],["tcb","Techcombank",0],["vpb","VPBank NEO",0],["tpb","TPBank",0],["vba","Agribank",0],["shb","SHB",0],["hdb","HDBank",0],["vib-2","MyVIB",0],["lpb","LPBank",0],["seab","SeABank",0],["scb","Sacombank",0],["eib","Eximbank",0],["cake","Cake",0],["timo","Timo",0]]
+  .map(([appId,appName,autofill])=>({appId,appName,autofill,appLogo:`https://cdn.vietqr.io/bank-app-icon/${appId}-${OS}.webp`}));
+const BIET_DANH={vcb:"vietcombank ngoai thuong",icb:"vietinbank cong thuong",vba:"agribank nong nghiep",tcb:"techcombank ky thuong",bidv:"bidv dau tu phat trien",mb:"mbbank quan doi",acb:"a chau",vpb:"vpbank viet nam thinh vuong",tpb:"tpbank tien phong",scb:"sacombank sai gon thuong tin",shb:"sai gon ha noi",hdb:"hdbank",eib:"eximbank",lpb:"lpbank loc phat buu dien",seab:"seabank dong nam a",ocb:"phuong dong",msb:"maritime hang hai","vib-2":"vib quoc te"};
+let bankApps=null;
+async function taiBanks(){if(bankApps)return bankApps;
+  try{const r=await(await fetch(`https://api.vietqr.io/v2/${OS}-app-deeplinks`)).json();if(r&&Array.isArray(r.apps)&&r.apps.length)bankApps=r.apps}catch(e){}
+  if(!bankApps)bankApps=BANK_FALLBACK;const seen={};
+  bankApps=bankApps.filter(a=>!seen[a.appName]&&(seen[a.appName]=1)).sort((a,b)=>(b.autofill-a.autofill)||((b.monthlyInstall||0)-(a.monthlyInstall||0)));return bankApps}
+function bankLink(appId){const p=S.pay,back=location.origin+location.pathname;
+  return "https://dl.vietqr.io/pay?app="+encodeURIComponent(appId)+"&ba="+CFG.BANK.account+"@"+CFG.BANK.code+"&am="+p.fee+"&tn="+encodeURIComponent(p.memo)+"&bn="+encodeURIComponent(CFG.BANK.name)+"&url="+encodeURIComponent(back)}
+async function openBanks(){dongBanks();const p=S.pay,w=document.createElement("div");w.className="banks";w.id="bankSheet";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");
+  w.innerHTML=`<div class="sheet"><div class="sheet-h"><span class="cap">Chọn app ngân hàng</span><button class="x" id="bankX" aria-label="Đóng">×</button></div>
+    <p class="muted small">Chuyển <b>${tien(p.fee)}</b> tới ${CFG.BANK.label} · ${CFG.BANK.account} · ${CFG.BANK.name}, nội dung <b>${esc(p.memo)}</b> (tự chép sẵn khi bạn chọn app).</p>
+    ${MOBILE?"":`<p class="small" style="color:var(--warn)">Nút này mở app ngân hàng trên <b>điện thoại</b>. Đang dùng máy tính: quét mã QR bằng điện thoại.</p>`}
+    <input type="text" id="bankQ" placeholder="Tìm ngân hàng (VD: MB, Vietcombank…)" autocomplete="off" aria-label="Tìm ngân hàng">
+    <div class="bank-grid" id="bankGrid"><p class="muted">Đang tải danh sách ngân hàng…</p></div><div class="trang" id="bankTrang"></div>
+    <p class="muted small">Nhãn <b>Tự điền</b>: app mở sẵn số tiền và nội dung. App khác: chọn Chuyển tiền rồi dán nội dung đã chép, hoặc Quét QR → chọn ảnh QR đã lưu.</p></div>`;
+  document.body.appendChild(w);w.onclick=e=>{if(e.target===w)dongBanks()};$("#bankX").onclick=dongBanks;
+  const apps=await taiBanks();if(!$("#bankSheet"))return;let trang=0,ds=apps;
+  const boDau=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const ve2=()=>{const tong=Math.max(1,Math.ceil(ds.length/10));trang=Math.min(trang,tong-1);const phan=ds.slice(trang*10,trang*10+10);
+    $("#bankGrid").innerHTML=phan.length?phan.map(a=>`<button class="bank" data-app="${esc(a.appId)}">${a.autofill?'<span class="tag">Tự điền</span>':""}<img src="${esc(a.appLogo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(a.appName)}</span></button>`).join(""):`<p class="muted" style="grid-column:1/-1">Không tìm thấy ngân hàng phù hợp.</p>`;
+    $("#bankTrang").innerHTML=tong>1?`<button data-t="${trang-1}" ${trang?"":"disabled"} aria-label="Trang trước">‹</button>${Array.from({length:tong},(_,i)=>`<button data-t="${i}" class="${i===trang?"on":""}">${i+1}</button>`).join("")}<button data-t="${trang+1}" ${trang<tong-1?"":"disabled"} aria-label="Trang sau">›</button>`:""};
+  ve2();$("#bankQ").oninput=e=>{const k=boDau(e.target.value.trim());ds=apps.filter(a=>!k||boDau(a.appName+" "+(a.bankName||"")+" "+a.appId+" "+(BIET_DANH[a.appId]||"")).includes(k));trang=0;ve2()};
+  $("#bankTrang").onclick=e=>{const b=e.target.closest("button[data-t]");if(b&&!b.disabled){trang=+b.dataset.t;ve2()}};
+  $("#bankGrid").onclick=async e=>{const b=e.target.closest(".bank");if(!b)return;try{await navigator.clipboard.writeText(S.pay.memo)}catch(x){}location.href=bankLink(b.dataset.app)}}
+function dongBanks(){const w=$("#bankSheet");if(w)w.remove()}
+
+/* ===== lưu ảnh QR (iPhone: bảng chia sẻ; Android ngoài Zalo / máy tính: tải về; còn lại: mở ảnh lớn để nhấn giữ) ===== */
+function qrCard(){const src=$("#qrBig canvas")||$("#qrBig img");if(!src)return null;const p=S.pay;
+  const W=640,H=820,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);g.imageSmoothingEnabled=false;g.drawImage(src,70,40,500,500);
+  g.fillStyle="#070E1C";g.textAlign="center";g.font="bold 34px 'Times New Roman',serif";g.fillText(tien(p.fee),W/2,600);
+  g.font="bold 30px 'Times New Roman',serif";g.fillText(p.memo,W/2,650);g.font="24px 'Times New Roman',serif";g.fillText(CFG.BANK.label+" · "+CFG.BANK.account+" · "+CFG.BANK.name,W/2,700);
+  g.fillStyle="#3A4660";g.font="italic 22px 'Times New Roman',serif";g.fillText("SPAI · Lớp "+p.lop,W/2,750);return c}
+async function saveQr(){const c=qrCard();if(!c)return;const btn=$("#btnSaveQr"),ten="SPAI-QR-"+S.pay.memo.replace(/[^\w-]+/g,"_")+".png";
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));const file=blob&&new File([blob],ten,{type:"image/png"});
+  if(file&&OS==="ios"&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Mã QR chuyển khoản"});return}catch(e){if(e&&e.name==="AbortError")return}}
+  if(blob&&(!MOBILE||(OS==="android"&&!INAPP))){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=ten;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);btn.textContent="Đã tải về máy";return}
+  const w=document.createElement("div");w.className="banks";w.id="bankSheet";
+  w.innerHTML=`<div class="sheet"><div class="sheet-h"><span class="cap">Lưu mã QR vào máy</span><button class="x" id="bankX" aria-label="Đóng">×</button></div>
+    <p class="muted small"><b>Nhấn giữ vào ảnh</b> rồi chọn <b>${OS==="ios"?"Lưu vào Ảnh":"Tải hình ảnh xuống"}</b>, sau đó mở app ngân hàng → Quét QR → chọn ảnh.</p>
+    <img src="${c.toDataURL("image/png")}" alt="Mã QR chuyển khoản" style="width:100%;max-width:320px;margin:0 auto;display:block"></div>`;
+  document.body.appendChild(w);w.onclick=e=>{if(e.target===w)dongBanks()};$("#bankX").onclick=dongBanks}
+
+/* ===== khởi động: ?tiep=<mã> (học tiếp) · ?sdt=…&goi=… (từ trang test) ===== */
+(async()=>{const u=new URLSearchParams(location.search);
+  if(u.get("tiep")&&!(S.pay&&S.pay.step==="pay")){const r=await api({action:"tiep",id:u.get("tiep")});
+    history.replaceState(null,"",location.pathname);
+    if(r.ok){const giu={ten:S.ten,sdt:S.sdt,email:S.email,tenDN:S.tenDN};S=Object.assign(MOI(),giu,{tiep:r,b:0});luu()}
+    else{ve();baoLoi(r.error==="NOT_FOUND"?"Không tìm thấy đăng ký cần học tiếp. Vui lòng gọi "+CFG.HOTLINE+".":r.error);return}}
+  else if(u.get("sdt")&&!S.pay){S=Object.assign(MOI(),{q:u.get("sdt"),goi:CFG.GOI[u.get("goi")]?u.get("goi"):""});history.replaceState(null,"",location.pathname);luu();ve();timTest();return}
+  ve()})();
+</script></body></html>
