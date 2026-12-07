@@ -37,6 +37,19 @@ Trang thư mời và đăng ký khoá **"Thiết lập AI Agent System Action"**
 |---|---|
 | `index.html` | Toàn bộ trang thư mời (HTML + CSS + JS trong một tệp, không cần build) |
 | `CNAME` | Tên miền riêng `ai-practical.acgentic.com` cho GitHub Pages |
+| `lab/index.html` | Phòng Lab AI Agentic — lộ trình 3 buổi, sơ đồ nguyên lý, phòng mô phỏng, Agent Builder, kiểm tra |
+| `lab/sandbox/index.html` | Sandbox buổi 3 — định tuyến model rẻ trước, leo thang khi cần + giám sát token |
+| `lab/sandbox/huong-dan.html` | Hướng dẫn nhiều tài khoản + model AI miễn phí, đúng luật |
+
+## Phòng Lab AI Agentic (`/lab/`)
+
+Nội dung trước đây ở `ai-lab.acgentic.com` (repo cũ đã gỡ), chuyển về đây ngày 07/12/2026:
+
+- Phòng Lab: <https://ai-practical.acgentic.com/lab/>
+- Sandbox buổi 3: <https://ai-practical.acgentic.com/lab/sandbox/>
+- Hướng dẫn: <https://ai-practical.acgentic.com/lab/sandbox/huong-dan.html>
+
+Nguồn gốc nằm trong kho AtinCaptain, thư mục `Projects/GLDEV/AC-LAB-AI-Agentic/`; mọi liên kết `ai-lab.acgentic.com` đã đổi thành đường dẫn tương đối.
 
 ## Triển khai
 
