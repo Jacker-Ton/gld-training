@@ -38,6 +38,7 @@ Trang thư mời và đăng ký khoá **"Thiết lập AI Agent System Action"**
 | `index.html` | Toàn bộ trang thư mời (HTML + CSS + JS trong một tệp, không cần build) |
 | `CNAME` | Tên miền riêng `ai-practical.acgentic.com` cho GitHub Pages |
 | `phan-lop/index.html` | Bài test xếp lớp 10 phút: gợi ý gói BB / P2P / 2M, chấm ngay trên máy, không gửi dữ liệu đi |
+| `apps-script/test-xep-lop.gs` | Apps Script riêng lưu kết quả test vào Sheet "SPAI – Kết quả test xếp lớp" (tách khỏi script đăng ký/thanh toán) |
 | `lab/index.html` | Phòng Lab AI Agentic — lộ trình 3 buổi, sơ đồ nguyên lý, phòng mô phỏng, Agent Builder, kiểm tra |
 | `lab/sandbox/index.html` | Sandbox buổi 3 — định tuyến model rẻ trước, leo thang khi cần + giám sát token |
 | `lab/sandbox/huong-dan.html` | Hướng dẫn nhiều tài khoản + model AI miễn phí, đúng luật |
@@ -45,7 +46,7 @@ Trang thư mời và đăng ký khoá **"Thiết lập AI Agent System Action"**
 
 ## Bài test xếp lớp (`/phan-lop/`)
 
-<https://ai-practical.acgentic.com/phan-lop/> — 4 phần: kỹ năng máy tính (6 câu), kinh nghiệm AI (8 câu), câu thực hành viết yêu cầu cho AI (chấm sơ bộ tự động 0–4), mục tiêu học. Kết quả gợi ý gói; học viên bấm "Sao chép kết quả" gửi giảng viên qua Zalo. Ngưỡng điểm và giá gói nằm trong khối `CFG` đầu thẻ `<script>` (ngưỡng hiện là bản đề xuất, chờ duyệt).
+<https://ai-practical.acgentic.com/phan-lop/> — 4 phần: kỹ năng máy tính (6 câu), kinh nghiệm AI (8 câu), câu thực hành viết yêu cầu cho AI (chấm sơ bộ tự động 0–4), mục tiêu học. Kết quả gợi ý gói; học viên bấm "Gửi kết quả cho giảng viên" (ghi vào Sheet qua `apps-script/test-xep-lop.gs`, chỉ hiện khi `CFG.API_URL` có URL) hoặc "Sao chép kết quả" gửi qua Zalo. Ngưỡng điểm và giá gói nằm trong khối `CFG` đầu thẻ `<script>` (ngưỡng hiện là bản đề xuất, chờ duyệt).
 
 ## Phòng Lab AI Agentic (`/lab/`)
 

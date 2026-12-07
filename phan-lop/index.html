@@ -46,12 +46,13 @@ ul{margin:0;padding-left:20px}li{margin:2px 0}
   <div class="top"><b>SPAI · ĐÀO TẠO AI AGENT</b><span>Test xếp lớp</span></div>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
   <main id="man"></main>
-  <div class="foot">Câu trả lời chỉ lưu trên máy của bạn, không gửi đi đâu.<br>© Công ty TNHH Giải Pháp Công Nghệ SPAI</div>
+  <div class="foot">Câu trả lời chỉ lưu trên máy của bạn. Kết quả chỉ được gửi về SPAI khi bạn bấm "Gửi kết quả cho giảng viên".<br>© Công ty TNHH Giải Pháp Công Nghệ SPAI</div>
 </div>
 <script>
 /* ===== CẤU HÌNH — sửa ở đây =====
    Ngưỡng điểm là ĐỀ XUẤT, chờ BOSS duyệt (xem SPAI-gia-va-diem-hoa-von-dao-tao.md mục 6). */
 const CFG={
+  API_URL:"",       // URL /exec của Apps Script apps-script/test-xep-lop.gs; để trống = ẩn nút gửi, chỉ còn nút chép
   P1_TOI_THIEU:8,   // Phần 1 dưới mức này -> BB
   TONG_TOI_THIEU:12,// tổng dưới mức này -> BB
   TONG_2M:18,       // tổng từ mức này + phạm vi rộng -> 2M
@@ -73,7 +74,10 @@ const P3=[
 ];
 const BUOC=["gioi-thieu","p1","p2","thuc-hanh","p3","ket-qua"];
 const KHOA="spai-test-xep-lop-v1";
-let S=JSON.parse(localStorage.getItem(KHOA)||"null")||{b:0,ten:"",p1:{},p2:{},prompt:"",p3:{},muctieu:""};
+const MOI=()=>({b:0,ten:"",lienhe:"",p1:{},p2:{},prompt:"",p3:{},muctieu:"",daGui:""});
+let S=Object.assign(MOI(),JSON.parse(localStorage.getItem(KHOA)||"null")||{});
+const sdt=v=>{let p=String(v||"").replace(/\D/g,"");if(/^84\d{9,10}$/.test(p))p="0"+p.slice(2);return p};
+const sdtHopLe=v=>!v||/^0\d{9,10}$/.test(sdt(v));
 const luu=()=>localStorage.setItem(KHOA,JSON.stringify(S));
 const $=s=>document.querySelector(s);
 const tien=n=>n.toLocaleString("vi-VN")+" đ";
@@ -120,6 +124,8 @@ function veBuoc(){
     <p class="muted">Trả lời thật lòng để được xếp vào lớp có trình độ tương đồng. Không có đáp án đúng sai — trả lời "chưa từng" cũng hoàn toàn bình thường.</p>
     <div class="box"><ul><li>Phần 1 — Kỹ năng máy tính (6 câu)</li><li>Phần 2 — Kinh nghiệm AI & tự động hoá (8 câu)</li><li>Phần 3 — Câu thực hành: viết một yêu cầu giao việc cho AI</li><li>Phần 4 — Mục tiêu học (6 câu)</li></ul></div>
     <label class="muted" for="ten">Tên của bạn (không bắt buộc, chỉ hiện trong kết quả để gửi giảng viên)</label><input type="text" id="ten" value="${esc(S.ten)}" autocomplete="name">
+    <label class="muted" for="lienhe">Số điện thoại / Zalo (không bắt buộc, để giảng viên liên hệ xếp lớp)</label><input type="text" id="lienhe" value="${esc(S.lienhe)}" inputmode="tel" autocomplete="tel">
+    <p class="loi" id="loi" hidden></p>
     <div class="nav"><button class="pri" data-di="1">Bắt đầu</button></div></div>`;
   if(b==="p1")h=`<div class="stack"><p class="cap">Phần 1 / 4</p><h2>Kỹ năng máy tính</h2><p class="muted">Bạn làm những việc sau đến mức nào?</p>${cauChamDiem("p1",P1)}${dieuHuong()}</div>`;
   if(b==="p2")h=`<div class="stack"><p class="cap">Phần 2 / 4</p><h2>Kinh nghiệm AI & tự động hoá</h2>${cauChamDiem("p2",P2)}${dieuHuong()}</div>`;
@@ -147,20 +153,38 @@ function veKetQua(){
     Object.entries(CFG.GOI).map(([ma,x])=>`<div class="g ${ma===k.goi?"chon":""}"><b>${ma} — ${x.ten}</b>${ma===k.goi?' <span class="ok">✓ gợi ý cho bạn</span>':""}<p class="muted">${x.cho}</p>
     <p class="gia">Ưu đãi <b>${tien(x.ud)}</b> · giá gốc <s>${tien(x.tc)}</s></p></div>`).join("")}</div>
   <p class="muted">Gửi kết quả cho giảng viên để được xếp lớp:</p>
-  <div class="nav"><button class="pri" id="chep">Sao chép kết quả</button></div><p class="ok" id="dachep" hidden>Đã chép — dán vào tin nhắn Zalo gửi giảng viên.</p>
+  ${CFG.API_URL?`<input type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+  <div class="nav"><button class="pri" id="gui" ${S.daGui?"disabled":""}>${S.daGui?"Đã gửi kết quả":"Gửi kết quả cho giảng viên"}</button></div>
+  <p id="trangthai" class="${S.daGui?"ok":"muted"}">${S.daGui?`Đã gửi · mã ${esc(S.daGui)}. Giảng viên sẽ liên hệ xếp lớp${S.lienhe?" qua số "+esc(S.lienhe):""}.`:S.lienhe?"":"Bạn chưa để lại số điện thoại. Giảng viên chỉ liên hệ được nếu bạn gửi kèm kết quả qua Zalo."}</p>`:""}
+  <div class="nav"><button class="${CFG.API_URL?"sec":"pri"}" id="chep">Sao chép kết quả</button></div><p class="ok" id="dachep" hidden>Đã chép — dán vào tin nhắn Zalo gửi giảng viên.</p>
   <div class="nav"><button class="sec" data-di="-1">Sửa câu trả lời</button><button class="sec" id="lamlai">Làm lại từ đầu</button></div></div>`;
 }
 function vanBanKetQua(){
   const k=ketQua(),p3=P3.map(c=>`- ${c.t} ${c.o[S.p3[c.id]]}`).join("\n");
-  return `KẾT QUẢ TEST XẾP LỚP — SPAI\n${S.ten?"Tên: "+S.ten+"\n":""}Gói gợi ý: ${k.goi} (${CFG.GOI[k.goi].ten})\nĐiểm: máy tính ${k.d1}/12 · AI ${k.d2}/16 · thực hành ${k.dt}/4 (sơ bộ) · tổng ${k.T}/32\n${p3}\n${S.muctieu?"- Mục tiêu: "+S.muctieu+"\n":""}- Câu thực hành:\n${S.prompt}`;
+  return `KẾT QUẢ TEST XẾP LỚP — SPAI\n${S.ten?"Tên: "+S.ten+"\n":""}${S.lienhe?"SĐT/Zalo: "+sdt(S.lienhe)+"\n":""}Gói gợi ý: ${k.goi} (${CFG.GOI[k.goi].ten})\nĐiểm: máy tính ${k.d1}/12 · AI ${k.d2}/16 · thực hành ${k.dt}/4 (sơ bộ) · tổng ${k.T}/32\n${p3}\n${S.muctieu?"- Mục tiêu: "+S.muctieu+"\n":""}- Câu thực hành:\n${S.prompt}`;
 }
 function thuThap(){ // đọc ô đang hiện vào S, trả về danh sách câu chưa trả lời
   const b=BUOC[S.b],thieu=[];
-  if(b==="gioi-thieu")S.ten=$("#ten").value.trim();
+  if(b==="gioi-thieu"){S.ten=$("#ten").value.trim();S.lienhe=$("#lienhe").value.trim();if(!sdtHopLe(S.lienhe))thieu.push("lienhe");else S.lienhe=sdt(S.lienhe)}
   if(b==="p1"||b==="p2"){const ds=b==="p1"?P1:P2;ds.forEach((_,i)=>{const r=document.querySelector(`input[name="${b}-${i}"]:checked`);if(r)S[b][i]=r.value;else thieu.push(`q-${b}-${i}`)})}
   if(b==="thuc-hanh"){S.prompt=$("#prompt").value.trim();if(S.prompt.length<10)thieu.push("q-prompt")}
   if(b==="p3"){P3.forEach(c=>{const r=document.querySelector(`input[name="p3-${c.id}"]:checked`);if(r)S.p3[c.id]=r.value;else thieu.push(`q-p3-${c.id}`)});S.muctieu=$("#muctieu").value.trim()}
+  if(thieu.length===0&&b!=="gioi-thieu")S.daGui="";
   luu();return thieu;
+}
+async function guiKetQua(){
+  const nut=$("#gui"),tt=$("#trangthai"),k=ketQua();
+  nut.disabled=true;nut.textContent="Đang gửi…";tt.className="muted";tt.textContent="";
+  const du={action:"test",ten:S.ten,lienhe:sdt(S.lienhe),goi:k.goi,p1:S.p1,p2:S.p2,dt:k.dt,prompt:S.prompt,p3:S.p3,muctieu:S.muctieu,website:$("#website").value};
+  try{
+    let r;try{r=await(await fetch(CFG.API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(du)})).json()}
+    catch(x){throw new Error("mất kết nối hoặc máy chủ đang bận")}
+    if(!r.ok)throw new Error(r.error||"máy chủ từ chối");
+    S.daGui=r.ma||"đã nhận";luu();veBuoc();
+  }catch(e){
+    nut.disabled=false;nut.textContent="Gửi lại";tt.className="loi";
+    tt.textContent="Chưa gửi được ("+e.message+"). Bấm Gửi lại, hoặc bấm Sao chép kết quả rồi gửi qua Zalo.";
+  }
 }
 document.addEventListener("click",e=>{
   const n=e.target.closest("[data-di]");
@@ -168,14 +192,15 @@ document.addEventListener("click",e=>{
     if(di>0&&BUOC[S.b]!=="ket-qua"){const thieu=thuThap();
       document.querySelectorAll(".q.err").forEach(x=>x.classList.remove("err"));
       if(thieu.length){thieu.forEach(id=>document.getElementById(id)?.classList.add("err"));const l=$("#loi");
-        l.textContent=BUOC[S.b]==="thuc-hanh"?"Hãy viết ít nhất một câu giao việc cho AI.":`Còn ${thieu.length} câu chưa trả lời (tô đỏ).`;l.hidden=false;
+        l.textContent=BUOC[S.b]==="thuc-hanh"?"Hãy viết ít nhất một câu giao việc cho AI.":BUOC[S.b]==="gioi-thieu"?"Số điện thoại chưa đúng (10–11 số, bắt đầu bằng 0). Bỏ trống cũng được.":`Còn ${thieu.length} câu chưa trả lời (tô đỏ).`;l.hidden=false;
         document.getElementById(thieu[0]).scrollIntoView({behavior:"smooth",block:"center"});return}}
     else if(BUOC[S.b]!=="ket-qua"&&BUOC[S.b]!=="gioi-thieu")thuThap();
     S.b=Math.max(0,Math.min(BUOC.length-1,S.b+di));luu();veBuoc();return}
   if(e.target.id==="chep"){const t=vanBanKetQua();
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()})
       .finally(()=>{$("#dachep").hidden=false});}
-  if(e.target.id==="lamlai"){localStorage.removeItem(KHOA);S={b:0,ten:"",p1:{},p2:{},prompt:"",p3:{},muctieu:""};veBuoc()}
+  if(e.target.id==="lamlai"){localStorage.removeItem(KHOA);S=MOI();veBuoc()}
+  if(e.target.id==="gui")guiKetQua();
 });
 document.addEventListener("change",e=>{const q=e.target.closest(".q");if(q)q.classList.remove("err")});
 veBuoc();
