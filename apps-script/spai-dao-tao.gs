@@ -67,6 +67,7 @@ function doPost(e) {
   try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
   catch (x) { return json_({ ok: false, error: 'Dữ liệu không đọc được' }); }
   if (d.website) return json_({ ok: true, ma: '' });              // bẫy bot: ô ẩn có chữ → bỏ qua, không ghi
+  if (d.action === 'lab_dangnhap') { try { return json_(labDangNhap_(d)); } catch (x) { return json_({ ok: false, error: 'Máy chủ lỗi: ' + x.message }); } }
   if (d.action && d.action !== 'test') { try { return json_(dangKyPost_(d)); } catch (x) { return json_({ ok: false, error: 'Máy chủ lỗi: ' + x.message }); } }
   const kiem = kiemTra_(d);
   if (kiem.loi) return json_({ ok: false, error: kiem.loi });
@@ -536,3 +537,78 @@ function nhacThangSau() {
   });
   return n;
 }
+
+/* =====================================================================================================
+ * PHẦN 3 — CỔNG ĐĂNG NHẬP AI LAB (https://ai-lab.acgentic.com)
+ * BOSS duyệt 08/12/2026 phương án A + cả 9 mục (a):
+ *  1. Học viên đăng nhập bằng Mã đăng ký + SĐT đã đăng ký (dòng tab "Đăng ký" có Trạng thái TT = "Đã CK").
+ *  2. Gói cao xem được gói thấp: 2M → 2M, P2P, BB · P2P → P2P, BB · BB → BB.
+ *  3. Hạn xem: từ lúc chuyển khoản đến Buổi 4 + 7 ngày; đóng tháng sau (dòng "Đã CK" mới cùng SĐT) thì tự kéo dài.
+ *  4. Phiên giữ 7 ngày (không quá hạn học), không giới hạn thiết bị.
+ *  6. Quản trị viên: mật khẩu riêng BOSS tự đặt ở Script Properties → AILAB_ADMIN (không nằm trong mã).
+ *  7. Khoá mã hoá đổi mỗi tháng: khoá gói = HMAC-SHA256(AILAB_MASTER, "SPAI-AILAB|<GÓI>|<yyyy-MM>").
+ *     Trả khoá tháng này + tháng trước để bài chưa kịp mã hoá lại vẫn mở được.
+ *  8. Đăng ký "Huỷ" / "Đã hoàn tiền" mất quyền ở lần đăng nhập kế tiếp.
+ * Chống dò mã: sai quá 8 lần / 1 giờ cho cùng SĐT (hoặc cho mật khẩu quản trị) → tạm khoá 1 giờ.
+ *
+ * POST {action:'lab_dangnhap', ma:'SP…-1234', sdt:'09…'}   hoặc   {action:'lab_dangnhap', admin:'<mật khẩu>'}
+ * → {ok:true, ten, goi, cacGoi:[…], hetHan:<ms>, hanHoc:'yyyy-MM-dd', khoa:{BB:{'2026-12':'<base64>',…},…}, admin}
+ * ===================================================================================================== */
+const LAB = { PHIEN_NGAY: 7, CONG_NGAY: 7, SAI_TOI_DA: 8, KHOA_GIAY: 3600 };
+const LAB_GOI = ['BB', 'P2P', '2M'];
+
+function labKhoa_(goi, ym) {
+  const m = PropertiesService.getScriptProperties().getProperty('AILAB_MASTER');
+  if (!m) throw new Error('chưa cài AILAB_MASTER trong Script Properties');
+  return Utilities.base64Encode(Utilities.computeHmacSha256Signature('SPAI-AILAB|' + goi + '|' + ym, m));
+}
+function labThang_() {                                                  // [tháng này, tháng trước] theo giờ VN
+  const ym = Utilities.formatDate(new Date(), TZ, 'yyyy-MM'), y = +ym.slice(0, 4), mo = +ym.slice(5, 7);
+  const truoc = mo === 1 ? (y - 1) + '-12' : y + '-' + ('0' + (mo - 1)).slice(-2);
+  return [ym, truoc];
+}
+function labCapKhoa_(cacGoi) {
+  const k = {}, thang = labThang_();
+  cacGoi.forEach(g => { k[g] = {}; thang.forEach(ym => k[g][ym] = labKhoa_(g, ym)); });
+  return k;
+}
+function labSai_(khoa, tang) {                                          // đếm lần sai trong 1 giờ
+  const c = CacheService.getScriptCache(), k = 'labsai_' + khoa, n = +(c.get(k) || 0);
+  if (tang) c.put(k, String(n + 1), LAB.KHOA_GIAY);
+  return n;
+}
+function labDangNhap_(d) {
+  const props = PropertiesService.getScriptProperties();
+  if (d.admin != null) {
+    if (labSai_('admin') >= LAB.SAI_TOI_DA) return { ok: false, error: 'Sai quá nhiều lần. Thử lại sau 1 giờ.' };
+    const mk = props.getProperty('AILAB_ADMIN');
+    if (!mk || String(d.admin) !== mk) { labSai_('admin', true); nhatKy_('AI Lab: sai mật khẩu quản trị', '', 'Quản trị', ''); return { ok: false, error: 'Mật khẩu quản trị viên không đúng.' }; }
+    nhatKy_('AI Lab: quản trị viên đăng nhập', '', 'Quản trị', '');
+    return { ok: true, admin: true, ten: 'Quản trị viên', goi: '2M', cacGoi: LAB_GOI.slice(), hetHan: Date.now() + LAB.PHIEN_NGAY * 864e5, hanHoc: '', khoa: labCapKhoa_(LAB_GOI) };
+  }
+  const ma = String(d.ma || '').toUpperCase().replace(/\s+/g, ''), sdt = sdtKey_(d.sdt);
+  if (!/^SP\d{12}-\d{4}$/.test(ma) || !/^0\d{9,10}$/.test(sdt)) return { ok: false, error: 'Mã đăng ký hoặc số điện thoại chưa đúng dạng.' };
+  if (labSai_(sdt) >= LAB.SAI_TOI_DA) return { ok: false, error: 'Sai quá nhiều lần. Thử lại sau 1 giờ.' };
+  const rows = dongDK_().rows;
+  const khop = rows.filter(r => String(r[DC['Mã đăng ký']]).toUpperCase() === ma && sdtKey_(r[DC['SĐT']]) === sdt)[0];
+  if (!khop) { labSai_(sdt, true); nhatKy_('AI Lab: đăng nhập sai', ma, sdt, 'không khớp mã + SĐT'); return { ok: false, error: 'Không tìm thấy Mã đăng ký này với số điện thoại đã nhập.' }; }
+  const st = khop[DC['Trạng thái TT']];
+  if (st !== 'Đã CK') {
+    if (st === 'Huỷ' || /^Huỷ/.test(st) || st === 'Đã hoàn tiền') return { ok: false, error: 'Đăng ký này đã huỷ hoặc đã hoàn tiền nên không còn quyền xem bài.' };
+    return { ok: false, error: 'Đăng ký chưa ghi nhận thanh toán. Hệ thống tự đối soát vài phút sau khi tiền về; đã chuyển quá 30 phút thì gọi ' + DK.HOTLINE + '.' };
+  }
+  const homNay = homNay_(), hetHanDong = r => { const b = buoi_(r), b4 = b[3] || (b[0] ? congNgay_(b[0], 21) : ''); return b4 ? congNgay_(b4, LAB.CONG_NGAY) : ''; };
+  const conHan = rows.filter(r => sdtKey_(r[DC['SĐT']]) === sdt && r[DC['Trạng thái TT']] === 'Đã CK' && HANG[r[DC['Gói']]] && hetHanDong(r) >= homNay);
+  if (!conHan.length) {
+    const het = hetHanDong(khop);
+    return { ok: false, error: 'Khoá học đã hết hạn' + (het ? ' ngày ' + het.split('-').reverse().join('/') : '') + '. Đóng học phí tháng tiếp tại ' + DK.TRANG + ' để mở lại bài.' };
+  }
+  const hang = Math.max.apply(null, conHan.map(r => HANG[r[DC['Gói']]]));
+  const goi = LAB_GOI[hang - 1], cacGoi = LAB_GOI.slice(0, hang);
+  const hanHoc = conHan.map(hetHanDong).sort().pop();
+  const cuoiNgay = Date.parse(hanHoc + 'T23:59:59+07:00');
+  nhatKy_('AI Lab: học viên đăng nhập', ma, sdt, 'gói ' + goi + ' · hạn ' + hanHoc);
+  return { ok: true, admin: false, ten: khop[DC['Họ tên']], goi: goi, cacGoi: cacGoi, hanHoc: hanHoc,
+           hetHan: Math.min(Date.now() + LAB.PHIEN_NGAY * 864e5, cuoiNgay), khoa: labCapKhoa_(cacGoi) };
+}
+
