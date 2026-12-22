@@ -1,6 +1,6 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SPAI — Khoá thực hành AI Agent: BB · P2P · 2M</title>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SPAI — Khoá AI Agent 5 buổi cho cá nhân và doanh nghiệp</title>
 <link rel="icon" type="image/svg+xml" href="assets/spai-logo.svg">
-<meta name="description" content="Khoá thực hành AI Agent online của SPAI: 3 gói BB · P2P · 2M, mỗi gói 4 buổi mỗi tháng, từ người mới đến bộ máy đa agent chạy thật."></head><body><style>
+<meta name="description" content="Khoá AI Agent 5 buổi của SPAI, học online trong một tháng vào ngày bạn chọn: từ câu lệnh đầu tiên đến hệ thống chạy thật, rồi vào Thế giới OPC."></head><body><style>
 /* Layout: thư mời dọc khung điện thoại 440px, căn giữa trên desktop; nền xanh đêm theo logo SPAI (#070E1C), chữ sáng, điểm nhấn vàng #FFD45C */
 :root{
   --bg:#070E1C; --bg2:#0B1A33; --card:#0F1F3A; --ink:#F1F4FA; --ink2:#A9B6CC;
@@ -167,6 +167,10 @@ input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--w
 footer{font-size:13px;color:var(--ink2);display:grid;gap:4px;padding-top:22px;border-top:1px solid var(--line)}
 footer b{color:var(--ink);letter-spacing:.06em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.gia2{display:grid;gap:10px}.gia2 div{border:1px solid var(--line);background:var(--card);padding:14px 16px}.gia2 b{display:block;font-size:30px;line-height:1.15;color:var(--gold)}.gia2 span{font-size:15.5px;color:var(--ink2)}.gia2 h3{margin-bottom:4px}
+.anh{margin:0;display:grid;gap:6px}.anh img{width:100%;height:auto;display:block;border:1px solid var(--line)}.anh figcaption{font-size:14.5px;color:var(--ink2)}
+.tay{list-style:none;margin:0;padding:0;border:1px solid var(--line);background:var(--card)}.tay li{padding:10px 14px;border-top:1px solid var(--grid)}.tay li:first-child{border-top:0}.tay b{display:block}.tay span{font-size:15px;color:var(--ink2)}
+section a:not(.cta){color:var(--gold)}
 </style>
 <div class="page">
   <header class="top">
@@ -179,50 +183,74 @@ footer b{color:var(--ink);letter-spacing:.06em}
   <div class="hero" aria-label="Hình 3D trí tuệ nhân tạo tổng quát">
     <div class="fallback"></div>
     <canvas id="agi"></canvas>
-    <div class="tagline"><span>ONLINE · 3 GÓI</span><span>21:00 – 22:30</span></div>
+    <div class="tagline"><span>ONLINE · 5 BUỔI</span><span>21:00 – 23:00</span></div>
     <span class="stamp">by AI</span>
   </div>
   <div class="title">
     <span class="cap">Khoá thực hành chuyên sâu</span>
     <h1 class="gold">Thiết lập AI Agent System Action</h1>
-    <p class="sub">Từ một trợ lý AI đến một bộ máy agent biết giao việc, chấm điểm và hành động thật.</p>
+    <p class="sub">5 buổi trong một tháng, đi từ câu lệnh đầu tiên đến hệ thống chạy thật, rồi vào Thế giới OPC với vai người mua hoặc người bán.</p>
   </div>
   <p class="inviter" style="padding-block:6px 18px">SPAI trân trọng kính mời Anh/Chị tham dự khoá thực hành do <b style="font-style:normal">JACK TON</b> trực tiếp hướng dẫn.</p>
-  <a class="cta" href="phan-lop/">Làm test xếp lớp</a>
-  <p class="hint" style="text-align:center;margin-top:6px">10 phút để biết bạn hợp gói BB, P2P hay 2M</p>
-  <a class="cta ghost" href="dang-ky/" style="margin-top:10px">Đăng ký học theo gói</a>
-  <p class="hint" style="text-align:center;margin-top:6px">Đã làm test thì chọn lớp + thanh toán tại đây</p>
+  <a class="cta" href="dang-ky/">Đăng ký khoá học</a>
+  <a class="cta ghost" href="phan-lop/" style="margin-top:10px">Làm bài test 10 phút</a>
+  <p class="hint" style="text-align:center;margin-top:6px">Bài test giúp giảng viên chuẩn bị đúng trình độ của bạn. Đăng ký trước, làm test sau cũng được.</p>
   <section style="margin-top:26px">
-    <div class="facts">
-      <div><b class="gold">3 gói</b><span>BB · P2P · 2M, 4 buổi mỗi tháng</span></div>
-      <div><b class="gold">6 lớp</b><span>T2 đến T7 hằng tuần, 21:00 – 22:30</span></div>
-      <div><b class="gold">6 – 10</b><span>học viên tối đa mỗi lớp (BB 10 · P2P 8 · 2M 6)</span></div>
-      <div><b class="gold" data-ud="từ 1,6tr" data-tc="từ 2tr">từ 1,6tr</b><span>học phí gói BB mỗi tháng</span></div>
+    <h2 class="gold">Một khoá, hai mức học phí</h2>
+    <div class="gia2">
+      <div><h3>Cá nhân</h3><b>3.500.000đ</b><span>Cả khoá 5 buổi, một người học.</span></div>
+      <div><h3>Doanh nghiệp</h3><b>7.300.000đ</b><span>Cả khoá 5 buổi, tối đa 5 người cùng một doanh nghiệp.</span></div>
     </div>
-    <p class="hint">Học trực tuyến qua Jitsi Meet trên trình duyệt hoặc điện thoại, không cần cài phần mềm. Link phòng học gửi riêng qua email sau khi đăng ký.</p>
+    <p class="hint">Học phí chưa gồm VAT. Cá nhân và doanh nghiệp học cùng một nội dung.</p>
+    <div class="facts">
+      <div><b class="gold">5 buổi</b><span>mỗi buổi 120 phút, 21:00 – 23:00</span></div>
+      <div><b class="gold">1 tháng</b><span>bạn tự chọn 5 ngày bất kỳ trong tuần</span></div>
+      <div><b class="gold">12 lab</b><span>thực hành ngay trong trình duyệt</span></div>
+      <div><b class="gold">6 sổ tay</b><span>công cụ kỹ thuật, từng bước có hình</span></div>
+    </div>
+    <p class="hint">Học trực tuyến qua Jitsi Meet. Mọi nội dung đều dạy và làm trên lớp; về nhà chỉ làm bài tập project để luyện lại.</p>
   </section>
   <section>
-    <span class="cap">Lộ trình</span>
-    <h2 class="gold">Ba gói, từ zero đến hệ thống chạy thật</h2>
-    <p class="hint">Mỗi gói gồm 4 buổi liên tiếp mỗi tuần, mỗi buổi 90 phút. Làm test xếp lớp trước để biết gói hợp với bạn; muốn học gói cao hơn kết quả test vẫn được.</p>
-    <article class="ses pk"><div class="no"><span>BB</span></div><div class="body">
-      <div class="row"><h3>BB · Basic Begin</h3><span class="gia" data-ud="1.600.000đ/tháng" data-tc="2.000.000đ/tháng">1.600.000đ/tháng</span></div>
-      <p class="goiy">Dành cho người mới. Giá tiêu chuẩn 2.000.000đ/tháng, ưu đãi đến hết 31/12/2026.</p>
-      <ul><li>Buổi 1 · Làm quen Claude, ChatGPT, Gemini</li><li>Buổi 2 · Viết prompt chuẩn 5 phần</li><li>Buổi 3 · Làm việc với tệp và dữ liệu, kiểm chứng AI</li><li>Buổi 4 · Dựng trợ lý riêng đầu tiên</li></ul>
-      <p class="out"><b>Mang về:</b> trợ lý chăm sóc khách hàng riêng và sổ tay prompt cho công việc của bạn.</p>
-      <span class="meta">Lớp A Thứ Hai · Lớp B Thứ Năm · 21:00 – 22:30 · Online</span></div></article>
-    <article class="ses pk"><div class="no"><span>P2P</span></div><div class="body">
-      <div class="row"><h3>P2P · Project Practice Pro</h3><span class="gia" data-ud="3.200.000đ/tháng" data-tc="3.500.000đ/tháng">3.200.000đ/tháng</span></div>
-      <p class="goiy">Dành cho người đã quen dùng AI, muốn tự dựng agent. Giá tiêu chuẩn 3.500.000đ/tháng, ưu đãi đến hết 31/12/2026.</p>
-      <ul><li>Buổi 5 · Giải phẫu AI Agent: 6 khối và vòng lặp công cụ</li><li>Buổi 6 · Terminal, Git, GitHub, Claude Code</li><li>Buổi 7 · Nối AI với thế giới: API, Webhook, MCP</li><li>Buổi 8 · Dự án thật: quy trình tự động từ đầu đến cuối</li></ul>
-      <p class="out"><b>Mang về:</b> một quy trình tự động chạy thật (đơn hàng, Google Sheet, Zalo) kèm Agent Skill và bản bàn giao.</p>
-      <span class="meta">Lớp A Thứ Ba · Lớp B Thứ Sáu · 21:00 – 22:30 · Online</span></div></article>
-    <article class="ses pk"><div class="no"><span>2M</span></div><div class="body">
-      <div class="row"><h3>2M · Master Mind</h3><span class="gia" data-ud="4.800.000đ/tháng" data-tc="5.000.000đ/tháng">4.800.000đ/tháng</span></div>
-      <p class="goiy">Dành cho người phụ trách hệ thống AI trong doanh nghiệp. Giá tiêu chuẩn 5.000.000đ/tháng, ưu đãi đến hết 31/12/2026.</p>
-      <ul><li>Buổi 9 · Kiến trúc bộ máy đa agent</li><li>Buổi 10 · Bộ nhớ và kho tri thức: RAG, Docker</li><li>Buổi 11 · An toàn và kiểm soát: rào chắn, người duyệt</li><li>Buổi 12 · Vận hành: chi phí token, giám sát, đo hiệu quả</li></ul>
-      <p class="out"><b>Mang về:</b> bộ máy đa agent có bộ nhớ, rào chắn an toàn và bảng chi phí vận hành cho doanh nghiệp.</p>
-      <span class="meta">Lớp A Thứ Tư · Lớp B Thứ Bảy · 21:00 – 22:30 · Online</span></div></article>
+    <h2 class="gold">5 buổi học</h2>
+    <article class="ses"><div class="no"><span>1</span></div><div class="body">
+      <h3>Giao việc cho AI như giao cho người</h3>
+      <ul><li>Chọn đúng AI: Claude, ChatGPT, Gemini</li><li>Viết câu lệnh đủ 5 phần</li><li>Đọc tệp, bảng tính và kiểm số liệu</li></ul>
+      <p class="out"><b>Mang về:</b> sổ tay AI có 3 câu lệnh mẫu, bảng đơn đã kiểm, hồ sơ một trang.</p></div></article>
+    <figure class="anh"><img src="assets/hinh-cau-lenh.jpg" alt="So sánh hai cách giao cùng một việc cho ChatGPT: câu ngắn và câu lệnh đủ 5 phần" loading="lazy"><figcaption>Hình trong bài Buổi 1: cùng một việc, câu lệnh ngắn thì AI tự nghĩ ra giá, câu lệnh đủ 5 phần thì đúng giá.</figcaption></figure>
+    <article class="ses"><div class="no"><span>2</span></div><div class="body">
+      <h3>Trợ lý riêng và kho kiến thức</h3>
+      <ul><li>Tạo trợ lý trả lời theo tài liệu của bạn</li><li>Dạy trợ lý hỏi lại khi thiếu, chuyển người thật khi cần</li><li>Tìm đúng tài liệu rồi mới trả lời (RAG)</li></ul>
+      <p class="out"><b>Mang về:</b> trợ lý riêng đã qua ba bài thử và bộ 10 câu hỏi kiểm.</p></div></article>
+    <article class="ses"><div class="no"><span>3</span></div><div class="body">
+      <h3>Quy trình tự chạy, gọn nhẹ</h3>
+      <ul><li>Terminal, Git, GitHub và Claude Code</li><li>Quy trình tự động có người duyệt với n8n</li><li>Đo và giảm chi phí AI</li></ul>
+      <p class="out"><b>Mang về:</b> trang giới thiệu trên GitHub, một quy trình, một Skill, bảng đo trước và sau.</p></div></article>
+    <article class="ses"><div class="no"><span>4</span></div><div class="body">
+      <h3>Nối công cụ, giữ người duyệt</h3>
+      <ul><li>Bên trong một agent và vòng lặp công cụ</li><li>API, webhook, MCP với Google Trang tính</li><li>Rào chắn và ma trận phân quyền</li></ul>
+      <p class="out"><b>Mang về:</b> webhook nhận đơn, hiến chương agent, ma trận phân quyền.</p></div></article>
+    <article class="ses"><div class="no"><span>5</span></div><div class="body">
+      <h3>Đội agent, vận hành và Thế giới OPC</h3>
+      <ul><li>Chia việc cho nhiều agent</li><li>Docker, PostgreSQL, Nginx, máy chủ, sao lưu</li><li>Một vòng mua và một vòng bán trên Thế giới OPC</li></ul>
+      <p class="out"><b>Mang về:</b> nhật ký agent có sao lưu, hai vòng giao dịch thử, bài trình bày cuối khoá.</p></div></article>
+  </section>
+  <section>
+    <h2 class="gold">Sổ tay công cụ, từng bước có hình</h2>
+    <p class="hint">Mỗi cuốn ghi rõ gõ lệnh gì, thấy gì là đúng và cách gỡ khi báo lỗi.</p>
+    <ul class="tay">
+      <li><b>GitHub</b><span>Tạo kho, đẩy tệp, nhánh, gỡ xung đột, đăng trang web</span></li>
+      <li><b>Docker</b><span>Đóng gói ứng dụng, giữ dữ liệu, chạy nhiều dịch vụ cùng lúc</span></li>
+      <li><b>Máy chủ</b><span>Đăng nhập bằng khoá, tạo người dùng, khoá cửa, kiểm sức khoẻ</span></li>
+      <li><b>Nginx</b><span>Phục vụ trang web, chuyển tiếp ứng dụng, HTTPS, giới hạn truy cập</span></li>
+      <li><b>Cơ sở dữ liệu</b><span>Thiết kế bảng, bốn lệnh cơ bản, ghép bảng, giao dịch</span></li>
+      <li><b>PostgreSQL</b><span>pgAdmin, phân quyền cho agent, chỉ mục, sao lưu và khôi phục</span></li>
+    </ul>
+    <figure class="anh"><img src="assets/hinh-docker.jpg" alt="Hướng dẫn chạy ứng dụng bằng Docker, có đánh số từng bước" loading="lazy"><figcaption>Một hình trong sổ tay Docker, dựng từ kết quả chạy lệnh thật.</figcaption></figure>
+  </section>
+  <section>
+    <h2 class="gold">Đích đến: Thế giới OPC</h2>
+    <figure class="anh"><img src="assets/hinh-tg-opc.jpg" alt="Bản đồ Thế giới OPC, mỗi toà nhà là một doanh nghiệp" loading="lazy"><figcaption>Bản đồ Thế giới OPC, mỗi toà nhà là một doanh nghiệp. Ảnh chụp bản thử ngày 22/12/2026.</figcaption></figure>
+    <p>Buổi 5 đưa bạn vào bản đồ để gửi một yêu cầu mua và so báo giá, rồi dựng toà của mình và chào giá. Những gì làm ở bốn buổi trước là thứ bạn mang vào dùng.</p>
   </section>
   <section>
     <span class="cap">Người hướng dẫn thực hành</span>
@@ -230,27 +258,23 @@ footer b{color:var(--ink);letter-spacing:.06em}
       <div><h3 class="gold" style="font-size:24px;letter-spacing:.08em">JACK TON</h3><p class="hint">Kiến trúc sư hệ thống AI Agentic AtinCaptain · SPAI</p></div></div>
   </section>
   <section>
-    <span class="cap">Cách đăng ký</span>
     <h2 class="gold">Ba bước để vào học</h2>
     <ol class="steps3">
-      <li><span>Làm <a href="phan-lop/" style="color:var(--gold)">test xếp lớp</a> 10 phút để biết gói hợp với bạn. Kết quả dùng được trong 30 ngày.</span></li>
-      <li><span><a href="dang-ky/" style="color:var(--gold)">Đăng ký</a>: chọn gói, lớp, ngày bắt đầu rồi chuyển khoản qua mã QR. Hệ thống tự đối soát khi tiền về.</span></li>
-      <li><span>Nhận email xác nhận có lịch 4 buổi, link phòng học, nhóm Zalo của lớp và <b>Mã đăng ký</b> để đăng nhập xem bài giảng tại <a href="https://ai-lab.acgentic.com" style="color:var(--gold)">ai-lab.acgentic.com</a> (gói cao xem được các buổi của gói thấp).</span></li>
+      <li><span><a href="dang-ky/">Đăng ký</a>: chọn cá nhân hoặc doanh nghiệp, rồi chọn 5 ngày học.</span></li>
+      <li><span>Chuyển khoản qua mã QR. Hệ thống tự xác nhận khi tiền về.</span></li>
+      <li><span>Nhận email có lịch 5 buổi, link phòng học và <b>Mã đăng ký</b>. Dùng mã này cùng số điện thoại để mở giáo trình tại <a href="https://ai-lab.acgentic.com">ai-lab.acgentic.com</a>.</span></li>
     </ol>
-    <a class="cta" href="phan-lop/">Làm test xếp lớp</a>
-    <a class="cta ghost" href="dang-ky/">Đăng ký học theo gói</a>
+    <a class="cta" href="dang-ky/">Đăng ký khoá học</a>
   </section>
   <section>
-    <span class="cap">Điều khoản khoá học</span>
+    <h2 class="gold">Điều khoản khoá học</h2>
     <div class="box" style="padding:14px 16px"><ul style="margin:0;padding-left:18px;display:grid;gap:6px;color:var(--ink2);font-size:15.5px">
-      <li>Mỗi gói học <b>4 buổi liên tiếp</b>, một buổi mỗi tuần. Vào lớp bất kỳ tuần nào, 4 buổi tính từ ngày bắt đầu bạn chọn.</li>
-      <li>Sĩ số tối đa mỗi lớp: <b>BB 10 · P2P 8 · 2M 6</b> học viên. Chỗ chỉ được tính khi đã chuyển khoản thành công; không giữ chỗ trước.</li>
-      <li>Đăng ký chưa chuyển khoản sau <b>24 giờ</b> sẽ tự huỷ.</li>
-      <li>Giá ưu đãi áp dụng đến hết <b>31/12/2026</b> theo ngày đăng ký; sau đó tính giá tiêu chuẩn.</li>
-      <li>Hoàn <b>100%</b> học phí nếu báo trước buổi 1. Sau buổi 1 không hoàn, được chuyển sang lớp khác trong tháng.</li>
-      <li>Học tiếp tháng sau: hệ thống gửi email nhắc trước buổi 4 ba ngày, giữ nguyên lớp và giá đang học.</li>
-      <li>Gói 2M: mỗi người tự làm test và đăng ký riêng. Kèm 1-1 vui lòng liên hệ riêng.</li>
-      <li>Cần xuất hoá đơn doanh nghiệp: tích chọn khi đăng ký và điền mã số thuế.</li>
+      <li>Khoá gồm <b>5 buổi trong một tháng</b> kể từ buổi đầu, học vào ngày bạn chọn, kể cả cuối tuần.</li>
+      <li>Lịch chỉ được giữ khi đã chuyển khoản thành công. Đăng ký chưa chuyển khoản sau <b>24 giờ</b> sẽ tự huỷ.</li>
+      <li>Hoàn <b>100%</b> học phí nếu báo trước buổi 1. Sau buổi 1 không hoàn; cần đổi ngày các buổi còn lại thì gọi SPAI.</li>
+      <li>Giáo trình mở từ lúc nhận học phí đến hết 7 ngày sau buổi cuối.</li>
+      <li>Cần xuất hoá đơn: tích chọn khi đăng ký và điền mã số thuế. Học phí chưa gồm VAT.</li>
+      <li>Học viên các gói BB, P2P, 2M đã đăng ký trước vẫn học hết quyền lợi đã mua.</li>
     </ul></div>
   </section>
   <footer>
@@ -303,13 +327,6 @@ footer b{color:var(--ink);letter-spacing:.06em}
     nodes.forEach((m,i)=>{const u=m.userData,a=u.a+t*u.s*(reduce?0:1);m.position.set(Math.cos(a)*u.R,u.y+Math.sin(a*1.3)*.25,Math.sin(a)*u.R*.55)});
     for(let i=0;i<N;i++){const a=nodes[i].position,b=i%3===0?{x:0,y:0,z:0}:nodes[(i+1)%N].position;lp.set([a.x,a.y,a.z,b.x,b.y,b.z],i*6)}lg.attributes.position.needsUpdate=true;
     r.render(scene,cam);requestAnimationFrame(loop)})();
-})();
-/* ============ Giá: ưu đãi đến hết 31/12/2026 (giờ Việt Nam), sau đó hiện giá tiêu chuẩn ============ */
-(function gia(){
-  const homNay=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
-  const udCon=homNay<="2026-12-31";
-  document.querySelectorAll("[data-ud]").forEach(e=>{e.textContent=udCon?e.dataset.ud:e.dataset.tc});
-  if(!udCon)document.querySelectorAll(".goiy").forEach(e=>{e.textContent=e.textContent.replace(/, ưu đãi đến hết 31\/12\/2026\./,".")});
 })();
 </script>
 </body></html>
