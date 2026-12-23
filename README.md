@@ -10,7 +10,7 @@ Trang giới thiệu, bài test đầu vào và đăng ký khoá AI Agent của 
 |---|---|
 | Học phí | Cá nhân 3.500.000đ · Doanh nghiệp 7.300.000đ (tối đa 5 người), chưa gồm VAT |
 | Thời lượng | 5 buổi × 120 phút trong một tháng, học viên tự chọn 5 ngày và giờ từng buổi |
-| Lượt nhận | Mỗi ngày một lượt đăng ký, ngày đã có người thì khoá |
+| Lượt nhận | Mỗi ngày tối đa hai lượt đăng ký, không trùng giờ; đủ hai lượt thì khoá ngày |
 | Hình thức | Trực tuyến qua Jitsi Meet |
 | Giờ bắt đầu | Chọn được từ 08:00 đến 21:00, sửa ở `DK.AI5` trong Apps Script |
 

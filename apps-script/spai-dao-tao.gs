@@ -127,7 +127,7 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
  * Chốt 22/12/2026: bỏ ba gói BB / P2P / 2M, chỉ còn một khoá:
  *  - Cá nhân 3.500.000đ · Doanh nghiệp 7.300.000đ (tối đa 5 người). Giá CHƯA gồm VAT.
  *  - 5 buổi × 120 phút trong 1 tháng, học viên tự chọn 5 ngày bất kỳ và giờ của từng buổi, học online Jitsi Meet.
- *  - Mỗi ngày một lượt đăng ký: cá nhân hoặc doanh nghiệp giữ trọn ngày đó, ngày đã có người thì khoá.
+ *  - Mỗi ngày nhận tối đa hai lượt đăng ký, không trùng giờ. Đủ hai lượt thì khoá ngày đó (chốt 23/12/2026).
  *  - Bài test giữ lại để giảng viên chuẩn bị bài, KHÔNG bắt buộc trước khi đăng ký.
  *  - Học viên gói cũ học hết quyền lợi đã mua: dòng cũ vẫn đối soát, gửi xác nhận, đăng nhập Phòng Lab như trước;
  *    không nhận đăng ký mới và không gia hạn gói cũ.
@@ -146,7 +146,7 @@ const DK = {
   GIO: '21:00', GIO_HET: '22:30',                    // giờ của các gói cũ
   AI5: { ten: 'Khoá AI Agent 5 buổi', PHUT: 120, SO_BUOI: 5, GIO_DAU: 8, GIO_CUOI: 21,   // giờ bắt đầu sớm nhất / muộn nhất, cách nhau 1 giờ
          LOAI: { CN: { ten: 'Cá nhân', gia: 3500000, nguoi: 1 }, DN: { ten: 'Doanh nghiệp', gia: 7300000, nguoi: 5 } },
-         MOI_NGAY: 1 },                              // BOSS chốt 22/12/2026: ngày đã có người thì khoá
+         MOI_NGAY: 2 },                              // BOSS chốt 23/12/2026: tối đa hai lượt mỗi ngày, khác giờ
   BAN_TAB: 'Ngày bận',
   BANK: { account: '0974393727', name: 'TON BINH TINH', label: 'MB Bank' },
   GIA: { BB: { tc: 2000000, ud: 1600000, ten: 'Basic Begin', max: 10 },
@@ -279,11 +279,14 @@ function daCo_(rows, lop) {
   rows.forEach(r => { if (r[DC['Lớp']] === lop && r[DC['Trạng thái TT']] === 'Đã CK') buoi_(r).forEach(d => n[d] = (n[d] || 0) + 1); });
   return n;
 }
-/* Lịch bận {ngày: [[phút bắt đầu, phút hết, nặng]…]}. Đăng ký đã CK (cả lớp gói cũ) khoá trọn ngày; tab "Ngày bận" khoá theo giờ ghi trong đó */
+/* Lịch bận {ngày: [[phút bắt đầu, phút hết, nặng]…]}. Khoảng giờ có tổng nặng ≥ MOI_NGAY là kín.
+   Đăng ký 5 buổi đã CK tính một lượt cho cả ngày và khoá hẳn khung giờ của nó; lớp gói cũ khoá trọn ngày; tab "Ngày bận" khoá theo giờ ghi trong đó */
 function lichBan_(rows) {
   const ban = {}, them = (d, a, z, nang) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) (ban[d] = ban[d] || []).push([a, z, nang]); };
   rows.forEach(r => { if (r[DC['Trạng thái TT']] !== 'Đã CK') return;
-    buoi_(r).forEach(d => them(d, 0, 1440, laAI5_(r) ? 1 : DK.AI5.MOI_NGAY)); });
+    if (!laAI5_(r)) return buoi_(r).forEach(d => them(d, 0, 1440, DK.AI5.MOI_NGAY));
+    const g = gioHoc_(r);
+    buoi_(r).forEach((d, i) => { const a = phut_(g[i][0]); them(d, 0, 1440, 1); them(d, a, a + DK.AI5.PHUT, DK.AI5.MOI_NGAY - 1); }); });
   const b = so_().getSheetByName(DK.BAN_TAB), m = b ? b.getLastRow() - 1 : 0;
   if (m > 0) b.getRange(2, 1, m, 3).getDisplayValues().forEach(x => { const a = phut_(x[1]), z = phut_(x[2]); them(ngayKey_(x[0]), a == null ? 0 : a, z == null ? 1440 : z, DK.AI5.MOI_NGAY); });
   return ban;
@@ -493,7 +496,7 @@ function xacNhan_(sh, r) {
   if (vuot.length) {                                                         // không giữ chỗ → hai người cùng CK có thể vượt sĩ số
     sh.getRange(r, DC['Email đã gửi'] + 1).setValue(ai5 ? 'Chưa gửi – ngày đã kín: ' + vuot.join(', ') : 'Chưa gửi – vượt ' + max + ' học viên: ' + vuot.join(', '));
     nhatKy_('Vượt sĩ số – giữ email', id, 'Hệ thống', vuot.join(', '));
-    baoBoss_((ai5 ? 'Trùng lịch – ' : 'Vượt sĩ số – ') + row[DC['Họ tên']], 'Mã ' + id + ' đã CK nhưng ' + (ai5 ? 'ngày ' + vuot.join(', ') + ' đã có đăng ký khác hoặc nằm trong tab Ngày bận' :
+    baoBoss_((ai5 ? 'Trùng lịch – ' : 'Vượt sĩ số – ') + row[DC['Họ tên']], 'Mã ' + id + ' đã CK nhưng ' + (ai5 ? 'ngày ' + vuot.join(', ') + ' trùng giờ với đăng ký khác, đã đủ ' + max + ' lượt, hoặc nằm trong tab Ngày bận' :
       'lớp ' + row[DC['Lớp']] + ' ngày ' + vuot.join(', ') + ' vượt ' + max + ' học viên') + '. Email xác nhận CHƯA gửi. Đổi ngày cho khách (sửa các cột Buổi, Giờ học) rồi xoá ô "Email đã gửi" và chọn lại "Đã CK", hoặc hoàn tiền.');
     return;
   }
