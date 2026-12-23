@@ -12,7 +12,7 @@ Trang giới thiệu, bài test đầu vào và đăng ký khoá AI Agent của 
 | Thời lượng | 5 buổi × 120 phút trong một tháng, học viên tự chọn 5 ngày và giờ từng buổi |
 | Lượt nhận | Mỗi ngày một lượt đăng ký, ngày đã có người thì khoá |
 | Hình thức | Trực tuyến qua Jitsi Meet |
-| Đang chờ BOSS chốt | Giờ bắt đầu chọn được (đang để 08:00 – 21:00), sửa ở `DK.AI5` trong Apps Script |
+| Giờ bắt đầu | Chọn được từ 08:00 đến 21:00, sửa ở `DK.AI5` trong Apps Script |
 
 ## Trang hoạt động thế nào
 

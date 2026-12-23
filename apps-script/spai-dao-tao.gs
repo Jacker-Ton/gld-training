@@ -131,7 +131,7 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
  *  - Bài test giữ lại để giảng viên chuẩn bị bài, KHÔNG bắt buộc trước khi đăng ký.
  *  - Học viên gói cũ học hết quyền lợi đã mua: dòng cũ vẫn đối soát, gửi xác nhận, đăng nhập Phòng Lab như trước;
  *    không nhận đăng ký mới và không gia hạn gói cũ.
- * CHỜ BOSS CHỐT, đang để theo đề xuất (sửa ở DK.AI5): giờ bắt đầu chọn được từ 08:00 đến 21:00.
+ *  - Giờ bắt đầu chọn được: từ 08:00 đến 21:00 (sửa ở DK.AI5).
  * Giữ từ chính sách duyệt 07/12/2026: TK nhận MB 0974393727, tự đối soát SePay; chỉ đăng ký "Đã CK" mới giữ ngày;
  *  quá 24 giờ chưa CK tự huỷ; hoàn 100% nếu báo trước buổi 1, sau buổi 1 không hoàn; ô "Cần hoá đơn" + MST, BOSS xuất tay.
  *
