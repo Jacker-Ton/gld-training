@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bài test xếp lớp — Đào tạo AI Agent SPAI</title>
-<meta name="description" content="Bài test 10 phút giúp bạn chọn đúng gói học AI Agent: Basic Begin, Project Practice Pro hoặc Master Mind."></head><body><style>
+<title>Bài test đầu vào — Khoá AI Agent SPAI</title>
+<meta name="description" content="Bài test 10 phút trước khoá AI Agent 5 buổi, để giảng viên chuẩn bị bài đúng trình độ của bạn."></head><body><style>
 /* Cùng bộ màu với trang thư mời: nền xanh đêm theo logo SPAI (#070E1C), chữ sáng, điểm nhấn vàng, khung điện thoại 440px */
 :root{--bg:#070E1C;--bg2:#0B1A33;--card:#0F1F3A;--ink:#F1F4FA;--ink2:#A9B6CC;--gold:#FFD45C;--gold2:#FFD45C;--line:#2E4470;--ok:#6AF7E8;--warn:#FF8A7A;
 --btn-bg:#FFD45C;--btn-fg:#070E1C;--soft:#0B1A33;--hl:#182B4D;
@@ -45,24 +45,24 @@ ul{margin:0;padding-left:20px}li{margin:2px 0}
 .foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2);text-align:center}
 </style>
 <div class="page">
-  <div class="top"><b>SPAI · ĐÀO TẠO AI AGENT</b><span>Test xếp lớp</span></div>
+  <div class="top"><b>SPAI · ĐÀO TẠO AI AGENT</b><span>Bài test đầu vào</span></div>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
   <main id="man"></main>
   <div class="foot">Câu trả lời chỉ lưu trên máy của bạn. Kết quả chỉ được gửi về SPAI khi bạn bấm "Gửi kết quả cho giảng viên".<br>© Công ty TNHH Giải Pháp Công Nghệ SPAI</div>
 </div>
 <script>
 /* ===== CẤU HÌNH — sửa ở đây =====
-   Ngưỡng điểm 8 / 12 / 18: BOSS DUYỆT 07/12/2026. Chính sách kèm theo: test bắt buộc trước khi đóng tiền;
-   học viên muốn gói cao hơn kết quả → cho học, chỉ cảnh báo; lớp dưới mức tối thiểu vẫn mở; kiểm tra lại cuối tháng để chuyển lớp. */
+   Từ 22/12/2026 chỉ còn một khoá 5 buổi: bài test dùng để giảng viên chuẩn bị bài, không bắt buộc, không chặn đăng ký.
+   Ngưỡng điểm 8 / 12 / 18 (duyệt 07/12/2026) giữ nguyên, nay dùng để xác định trình độ thay cho tên gói. */
 const CFG={
-  API_URL:"https://script.google.com/macros/s/AKfycbwaXKUsGfR5XsNBXaxyVGpnt3cPRlUV2_78fwatepOtRSZjDBv3F-dvo9Dk7K-lWKMR/exec",       // URL /exec của Apps Script apps-script/test-xep-lop.gs; để trống = ẩn nút gửi, chỉ còn nút chép
-  P1_TOI_THIEU:8,   // Phần 1 dưới mức này -> BB
-  TONG_TOI_THIEU:12,// tổng dưới mức này -> BB
-  TONG_2M:18,       // tổng từ mức này + phạm vi rộng -> 2M
-  GOI:{
-    BB:{ten:"Basic Begin",cho:"Người mới, chưa quen máy tính và công nghệ",tc:2000000,ud:1600000},
-    P2P:{ten:"Project Practice Pro",cho:"Cá nhân, doanh nghiệp làm dự án thật của riêng mình",tc:3500000,ud:3200000},
-    "2M":{ten:"Master Mind",cho:"Nhóm, doanh nghiệp làm việc liên phòng ban, dự án lớn (kèm 1-1: liên hệ riêng 0974 393 727)",tc:5000000,ud:4800000}
+  API_URL:"https://script.google.com/macros/s/AKfycbwaXKUsGfR5XsNBXaxyVGpnt3cPRlUV2_78fwatepOtRSZjDBv3F-dvo9Dk7K-lWKMR/exec",       // URL /exec của apps-script/spai-dao-tao.gs; để trống = ẩn nút gửi, chỉ còn nút chép
+  P1_TOI_THIEU:8,   // Phần 1 dưới mức này -> Mới bắt đầu
+  TONG_TOI_THIEU:12,// tổng dưới mức này -> Mới bắt đầu
+  TONG_CAO:18,      // tổng từ mức này -> Đã tự động hoá
+  TRINH_DO:{          // tên phải trùng TRINH_DO trong Apps Script
+    "Mới bắt đầu":"Giảng viên đi chậm ở thao tác máy tính và câu lệnh, làm mẫu từng bước trước khi bạn tự làm.",
+    "Đã quen dùng AI":"Giảng viên đi nhanh phần làm quen, dành thời gian cho trợ lý riêng và quy trình trên việc thật của bạn.",
+    "Đã tự động hoá":"Giảng viên dành nhiều thời gian hơn cho nối công cụ, người duyệt, máy chủ và đội nhiều agent."
   }
 };
 const MUC=["Chưa từng","Làm được nhưng phải hỏi","Tự làm thành thạo"];
@@ -98,22 +98,14 @@ function chamPrompt(t){
 const tong=o=>Object.values(o).reduce((a,b)=>a+Number(b),0);
 function ketQua(){
   const d1=tong(S.p1),d2=tong(S.p2),dt=chamPrompt(S.prompt).diem,T=d1+d2+dt;
-  const chiDT=S.p3.thietbi==="0";
-  const rong=S.p3.choai==="3"||S.p3.phoihop==="2"||S.p3.dihoc==="1"||S.p3.dihoc==="2";
-  let goi,ly=[];
-  if(d1<CFG.P1_TOI_THIEU||T<CFG.TONG_TOI_THIEU||chiDT){
-    goi="BB";
-    if(d1<CFG.P1_TOI_THIEU)ly.push("kỹ năng máy tính cần vững thêm trước khi dựng agent");
-    if(T<CFG.TONG_TOI_THIEU)ly.push("tổng điểm năng lực chưa tới "+CFG.TONG_TOI_THIEU);
-    if(chiDT)ly.push("học thực hành AI Agent cần laptop, gói BB hướng dẫn chuẩn bị máy");
-  }else if(T>=CFG.TONG_2M&&rong){
-    goi="2M";ly.push("nền tảng tốt và việc của bạn cần nhiều người / bộ phận phối hợp hoặc kèm riêng");
-  }else{
-    goi="P2P";ly.push("đủ nền tảng để làm dự án thật của riêng bạn");
-    if(rong)ly.push("việc của bạn có phạm vi rộng; học P2P trước, đạt "+CFG.TONG_2M+" điểm thì lên Master Mind");
-    if(S.p3.viec==="0")ly.push("chưa có việc cụ thể cũng được: buổi 1 giảng viên cùng bạn chọn việc");
-  }
-  return {d1,d2,dt,T,goi,ly};
+  const goi=d1<CFG.P1_TOI_THIEU||T<CFG.TONG_TOI_THIEU?"Mới bắt đầu":T>=CFG.TONG_CAO?"Đã tự động hoá":"Đã quen dùng AI",ly=[];
+  if(S.p3.thietbi==="0")ly.push("Bạn cần một laptop. Từ Buổi 3 lớp dùng Terminal, Git và Claude Code, điện thoại không làm được.");
+  else ly.push("Sạc đầy laptop và mang theo sạc. Giảng viên giúp cài phần mềm trước buổi học.");
+  if(d1<CFG.P1_TOI_THIEU)ly.push("Tập trước việc tạo thư mục, tải tệp về và tìm lại tệp trên máy tính.");
+  if(S.p3.viec!=="2")ly.push("Chọn một việc bạn làm lặp lại hằng tuần, có dữ liệu thật. Buổi 1 dùng ngay việc này.");
+  else ly.push("Mang theo dữ liệu của việc bạn đã chọn, bỏ tên và số điện thoại khách trước khi đưa lên AI.");
+  const loai=S.p3.dihoc==="1"||+S.p3.choai>=2?"DN":"CN";
+  return {d1,d2,dt,T,goi,ly,loai};
 }
 
 function cauChamDiem(phan,ds){
@@ -123,11 +115,11 @@ function cauChamDiem(phan,ds){
 function veBuoc(){
   const b=BUOC[S.b];$("#bar").style.width=(S.b/(BUOC.length-1)*100)+"%";
   let h="";
-  if(b==="gioi-thieu")h=`<div class="stack"><p class="cap">10 phút · 4 phần</p><h1>Bạn hợp với lớp nào?</h1>
-    <p class="muted">Trả lời thật lòng để được xếp vào lớp có trình độ tương đồng. Không có đáp án đúng sai — trả lời "chưa từng" cũng hoàn toàn bình thường.</p>
+  if(b==="gioi-thieu")h=`<div class="stack"><p class="cap">10 phút · 4 phần</p><h1>Bạn đang ở đâu với AI?</h1>
+    <p class="muted">Trả lời thật lòng để giảng viên chuẩn bị bài đúng trình độ của bạn. Không có đáp án đúng sai, trả lời "chưa từng" cũng hoàn toàn bình thường.</p>
     <div class="box"><ul><li>Phần 1 — Kỹ năng máy tính (6 câu)</li><li>Phần 2 — Kinh nghiệm AI & tự động hoá (8 câu)</li><li>Phần 3 — Câu thực hành: viết một yêu cầu giao việc cho AI</li><li>Phần 4 — Mục tiêu học (6 câu)</li></ul></div>
     <label class="muted" for="ten">Tên của bạn (không bắt buộc, chỉ hiện trong kết quả để gửi giảng viên)</label><input type="text" id="ten" value="${esc(S.ten)}" autocomplete="name">
-    <label class="muted" for="lienhe">Số điện thoại / Zalo (không bắt buộc, để giảng viên liên hệ xếp lớp)</label><input type="text" id="lienhe" value="${esc(S.lienhe)}" inputmode="tel" autocomplete="tel">
+    <label class="muted" for="lienhe">Số điện thoại / Zalo (không bắt buộc, để giảng viên ghép kết quả với đăng ký của bạn)</label><input type="text" id="lienhe" value="${esc(S.lienhe)}" inputmode="tel" autocomplete="tel">
     <p class="loi" id="loi" hidden></p>
     <div class="nav"><button class="pri" data-di="1">Bắt đầu</button></div></div>`;
   if(b==="p1")h=`<div class="stack"><p class="cap">Phần 1 / 4</p><h2>Kỹ năng máy tính</h2><p class="muted">Bạn làm những việc sau đến mức nào?</p>${cauChamDiem("p1",P1)}${dieuHuong()}</div>`;
@@ -145,28 +137,26 @@ function veBuoc(){
 const dieuHuong=(chu="Tiếp")=>`<p class="loi" id="loi" hidden></p><div class="nav"><button class="sec" data-di="-1">Quay lại</button><button class="pri" data-di="1">${chu}</button></div>`;
 
 function veKetQua(){
-  const k=ketQua(),g=CFG.GOI[k.goi];
+  const k=ketQua();
   return `<div class="stack"><p class="cap">Kết quả${S.ten?" · "+esc(S.ten):""}</p>
-  <div class="box kq"><span class="muted">Gói phù hợp với bạn</span><div class="goi">${k.goi}</div><div class="ten">${g.ten}</div><p class="muted">${g.cho}</p></div>
+  <div class="box kq"><span class="muted">Trình độ hiện tại</span><div class="ten" style="font-size:30px;line-height:1.15;color:var(--gold)">${k.goi}</div><p class="muted">${CFG.TRINH_DO[k.goi]}</p></div>
   <div class="diem"><div><b>${k.d1}/12</b><span>Máy tính</span></div><div><b>${k.d2}/16</b><span>AI & tự động</span></div><div><b>${k.dt}/4</b><span>Thực hành*</span></div></div>
   <p class="muted">Tổng điểm năng lực: <b>${k.T}/32</b>. *Câu thực hành được chấm sơ bộ tự động, giảng viên sẽ chấm lại.</p>
-  <div class="box"><h3>Vì sao?</h3><ul>${k.ly.map(x=>`<li>${x}</li>`).join("")}</ul>
-  <p class="muted" style="margin-top:8px">Mỗi gói có hai lớp học cố định mỗi tuần. Giảng viên xếp bạn vào lớp có trình độ gần nhất với bạn khi đủ danh sách.</p></div>
-  <h3>Các gói học (4 buổi / tháng, mỗi tuần 1 buổi)</h3><div class="goi-list">${
-    Object.entries(CFG.GOI).map(([ma,x])=>`<div class="g ${ma===k.goi?"chon":""}"><b>${ma} — ${x.ten}</b>${ma===k.goi?' <span class="ok">✓ gợi ý cho bạn</span>':""}<p class="muted">${x.cho}</p>
-    <p class="gia">Ưu đãi <b>${tien(x.ud)}</b> · giá gốc <s>${tien(x.tc)}</s></p></div>`).join("")}</div>
-  ${CFG.API_URL?`<div class="nav"><button class="pri" id="dangky">Đăng ký học gói ${k.goi} →</button></div>
-  <p class="muted" style="font-size:14.5px">Kết quả test được gửi kèm để giảng viên xếp lớp. Ở bước sau bạn vẫn chọn được gói khác.</p>`:""}
-  <p class="muted">Hoặc chỉ gửi kết quả cho giảng viên để được tư vấn:</p>
+  <div class="box"><h3>Bạn chuẩn bị trước buổi 1</h3><ul>${k.ly.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  <div class="box"><h3>Khoá AI Agent 5 buổi</h3><p class="muted">Mọi trình độ học cùng một khoá: 5 buổi, mỗi buổi 120 phút, trong một tháng vào ngày giờ bạn chọn.</p>
+  <ul><li>Cá nhân: <b>3.500.000đ</b></li><li>Doanh nghiệp, tối đa 5 người: <b>7.300.000đ</b></li></ul><p class="muted" style="font-size:14.5px">Học phí cả khoá, chưa gồm VAT.</p></div>
+  ${CFG.API_URL?`<div class="nav"><button class="pri" id="dangky">Đăng ký khoá học</button></div>
+  <p class="muted" style="font-size:14.5px">Kết quả test được gửi kèm để giảng viên chuẩn bị bài.</p>`:""}
+  <p class="muted">Đã đăng ký rồi, hoặc muốn được tư vấn trước:</p>
   ${CFG.API_URL?`<input type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
   <div class="nav"><button class="sec" id="gui" ${S.daGui?"disabled":""}>${S.daGui?"Đã gửi kết quả":"Gửi kết quả cho giảng viên"}</button></div>
-  <p id="trangthai" class="${S.daGui?"ok":"muted"}">${S.daGui?`Đã gửi · mã ${esc(S.daGui)}. Giảng viên sẽ liên hệ xếp lớp${S.lienhe?" qua số "+esc(S.lienhe):""}.`:S.lienhe?"":"Bạn chưa để lại số điện thoại. Giảng viên chỉ liên hệ được nếu bạn gửi kèm kết quả qua Zalo."}</p>`:""}
+  <p id="trangthai" class="${S.daGui?"ok":"muted"}">${S.daGui?`Đã gửi · mã ${esc(S.daGui)}. Giảng viên sẽ dùng kết quả này để chuẩn bị bài${S.lienhe?" cho số "+esc(S.lienhe):""}.`:S.lienhe?"":"Bạn chưa để lại số điện thoại. Giảng viên chỉ liên hệ được nếu bạn gửi kèm kết quả qua Zalo."}</p>`:""}
   <div class="nav"><button class="${CFG.API_URL?"sec":"pri"}" id="chep">Sao chép kết quả</button></div><p class="ok" id="dachep" hidden>Đã chép — dán vào tin nhắn Zalo gửi giảng viên.</p>
   <div class="nav"><button class="sec" data-di="-1">Sửa câu trả lời</button><button class="sec" id="lamlai">Làm lại từ đầu</button></div></div>`;
 }
 function vanBanKetQua(){
   const k=ketQua(),p3=P3.map(c=>`- ${c.t} ${c.o[S.p3[c.id]]}`).join("\n");
-  return `KẾT QUẢ TEST XẾP LỚP — SPAI\n${S.ten?"Tên: "+S.ten+"\n":""}${S.lienhe?"SĐT/Zalo: "+sdt(S.lienhe)+"\n":""}Gói gợi ý: ${k.goi} (${CFG.GOI[k.goi].ten})\nĐiểm: máy tính ${k.d1}/12 · AI ${k.d2}/16 · thực hành ${k.dt}/4 (sơ bộ) · tổng ${k.T}/32\n${p3}\n${S.muctieu?"- Mục tiêu: "+S.muctieu+"\n":""}- Câu thực hành:\n${S.prompt}`;
+  return `KẾT QUẢ TEST ĐẦU VÀO — SPAI\n${S.ten?"Tên: "+S.ten+"\n":""}${S.lienhe?"SĐT/Zalo: "+sdt(S.lienhe)+"\n":""}Trình độ: ${k.goi}\nĐiểm: máy tính ${k.d1}/12 · AI ${k.d2}/16 · thực hành ${k.dt}/4 (sơ bộ) · tổng ${k.T}/32\n${p3}\n${S.muctieu?"- Mục tiêu: "+S.muctieu+"\n":""}- Câu thực hành:\n${S.prompt}`;
 }
 function thuThap(){ // đọc ô đang hiện vào S, trả về danh sách câu chưa trả lời
   const b=BUOC[S.b],thieu=[];
@@ -177,13 +167,12 @@ function thuThap(){ // đọc ô đang hiện vào S, trả về danh sách câu
   if(thieu.length===0&&b!=="gioi-thieu")S.daGui="";
   luu();return thieu;
 }
-/* Đăng ký học: gửi kết quả test trước (trang đăng ký bắt buộc tìm thấy kết quả test), rồi chuyển sang /dang-ky/ điền sẵn SĐT hoặc mã test + gói gợi ý */
+/* Đăng ký học: gửi kết quả test trước, rồi sang /dang-ky/ mang theo SĐT + mã test để máy chủ ghép hai bên */
 async function dangKyHoc(){
   const nut=$("#dangky"),k=ketQua();
-  if(!S.daGui||!/^T\d{14}$/.test(S.daGui)&&!S.lienhe){nut.disabled=true;nut.textContent="Đang gửi kết quả test…";await guiKetQua();
-    if(!S.daGui){const n=$("#dangky");if(n){n.disabled=false;n.textContent="Đăng ký học gói "+k.goi+" →"}return}}
-  const q=S.lienhe?sdt(S.lienhe):S.daGui;
-  location.href="../dang-ky/?sdt="+encodeURIComponent(q)+"&goi="+encodeURIComponent(k.goi);
+  if(!S.daGui){nut.disabled=true;nut.textContent="Đang gửi kết quả test…";await guiKetQua();
+    if(!S.daGui){const n=$("#dangky");if(n){n.disabled=false;n.textContent="Đăng ký khoá học"}return}}
+  location.href="../dang-ky/?"+new URLSearchParams({sdt:S.lienhe?sdt(S.lienhe):"",ma:S.daGui,loai:k.loai});
 }
 async function guiKetQua(){
   const nut=$("#gui"),tt=$("#trangthai"),k=ketQua();
