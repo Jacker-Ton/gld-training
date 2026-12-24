@@ -9,16 +9,18 @@ Trang giới thiệu, bài test đầu vào và đăng ký khoá AI Agent của 
 | | |
 |---|---|
 | Học phí | Cá nhân 3.500.000đ · Doanh nghiệp 7.300.000đ (tối đa 5 người), chưa gồm VAT |
-| Thời lượng | 5 buổi × 120 phút trong một tháng, học viên tự chọn 5 ngày và giờ từng buổi |
-| Lượt nhận | Mỗi ngày tối đa hai lượt đăng ký, không trùng giờ; đủ hai lượt thì khoá ngày |
+| Thời lượng | 5 buổi × 120 phút trong một tháng, học viên tự chọn 5 ngày |
+| Lượt nhận | Mỗi khung giờ một lượt đăng ký, tối đa hai lượt mỗi ngày |
 | Hình thức | Trực tuyến qua Jitsi Meet |
-| Giờ bắt đầu | Chọn được từ 08:00 đến 21:00, sửa ở `DK.AI5` trong Apps Script |
+| Khung giờ | 14:00–16:00 và 20:00–22:00, tất cả các ngày trong tuần; sửa ở `DK.AI5.GIO` trong Apps Script |
+| Bất khả kháng | Báo học viên trước ít nhất 1 tiếng để đổi khung giờ hoặc chuyển ngày khác trong tuần |
 
 ## Trang hoạt động thế nào
 
 - **Bài test** (`/phan-lop/`) cho biết trình độ để giảng viên chuẩn bị bài, không bắt buộc. **Đăng ký** (`/dang-ky/`): chọn người học → chọn 5 ngày và giờ → thông tin → VietQR, tự xác nhận qua SePay.
 - Email xác nhận kèm lịch 5 buổi (.ics), link phòng học, nhóm Zalo và **Mã đăng ký** để đăng nhập Phòng Lab.
 - Đăng ký chưa thanh toán sau 24 giờ tự huỷ. Giảng viên bận ngày hoặc giờ nào thì ghi vào tab **Ngày bận** của Sheet (để trống giờ là bận cả ngày).
+- Đổi lịch của một học viên: trong tab Đăng ký sửa các ô **Buổi** và **Giờ học**, rồi gõ `Đổi lịch` vào ô **Email đã gửi**. Khách nhận email lịch mới, ô tự về `Đã gửi`.
 - Học viên gói cũ: dòng đăng ký cũ vẫn đối soát, đăng nhập như trước; không nhận đăng ký mới hay gia hạn gói cũ.
 
 ## Đưa bản mới lên chạy thật (đúng thứ tự)

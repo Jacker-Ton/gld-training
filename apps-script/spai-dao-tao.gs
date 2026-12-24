@@ -126,12 +126,12 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
  * PHẦN 2 — ĐĂNG KÝ + THANH TOÁN KHOÁ AI AGENT 5 BUỔI (gói AI5)
  * Chốt 22/12/2026: bỏ ba gói BB / P2P / 2M, chỉ còn một khoá:
  *  - Cá nhân 3.500.000đ · Doanh nghiệp 7.300.000đ (tối đa 5 người). Giá CHƯA gồm VAT.
- *  - 5 buổi × 120 phút trong 1 tháng, học viên tự chọn 5 ngày bất kỳ và giờ của từng buổi, học online Jitsi Meet.
- *  - Mỗi ngày nhận tối đa hai lượt đăng ký, không trùng giờ. Đủ hai lượt thì khoá ngày đó (chốt 23/12/2026).
+ *  - 5 buổi × 120 phút trong 1 tháng, học viên tự chọn 5 ngày bất kỳ, học online Jitsi Meet.
+ *  - Mỗi ngày trong tuần có hai khung giờ 14:00–16:00 và 20:00–22:00, mỗi khung một lượt đăng ký (chốt 25/12/2026).
  *  - Bài test giữ lại để giảng viên chuẩn bị bài, KHÔNG bắt buộc trước khi đăng ký.
  *  - Học viên gói cũ học hết quyền lợi đã mua: dòng cũ vẫn đối soát, gửi xác nhận, đăng nhập Phòng Lab như trước;
  *    không nhận đăng ký mới và không gia hạn gói cũ.
- *  - Giờ bắt đầu chọn được: từ 08:00 đến 21:00 (sửa ở DK.AI5).
+ *  - Bất khả kháng: báo học viên trước ít nhất 1 tiếng để đổi khung giờ hoặc chuyển ngày khác trong tuần (xem doiLich_).
  * Giữ từ chính sách duyệt 07/12/2026: TK nhận MB 0974393727, tự đối soát SePay; chỉ đăng ký "Đã CK" mới giữ ngày;
  *  quá 24 giờ chưa CK tự huỷ; hoàn 100% nếu báo trước buổi 1, sau buổi 1 không hoàn; ô "Cần hoá đơn" + MST, BOSS xuất tay.
  *
@@ -144,9 +144,9 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 const DK = {
   TAB: 'Đăng ký', ZALO_TAB: 'Nhóm Zalo', NHATKY_TAB: 'Nhật ký',
   GIO: '21:00', GIO_HET: '22:30',                    // giờ của các gói cũ
-  AI5: { ten: 'Khoá AI Agent 5 buổi', PHUT: 120, SO_BUOI: 5, GIO_DAU: 8, GIO_CUOI: 21,   // giờ bắt đầu sớm nhất / muộn nhất, cách nhau 1 giờ
+  AI5: { ten: 'Khoá AI Agent 5 buổi', PHUT: 120, SO_BUOI: 5, GIO: ['14:00', '20:00'],   // giờ bắt đầu của các khung trong ngày
          LOAI: { CN: { ten: 'Cá nhân', gia: 3500000, nguoi: 1 }, DN: { ten: 'Doanh nghiệp', gia: 7300000, nguoi: 5 } },
-         MOI_NGAY: 2 },                              // BOSS chốt 23/12/2026: tối đa hai lượt mỗi ngày, khác giờ
+         MOI_NGAY: 2 },                              // tối đa hai lượt mỗi ngày, mỗi khung giờ một lượt
   BAN_TAB: 'Ngày bận',
   BANK: { account: '0974393727', name: 'TON BINH TINH', label: 'MB Bank' },
   GIA: { BB: { tc: 2000000, ud: 1600000, ten: 'Basic Begin', max: 10 },
@@ -268,9 +268,9 @@ const hhmm_ = p => ('0' + Math.floor(p / 60)).slice(-2) + ':' + ('0' + p % 60).s
 const gioHoc_ = row => {
   if (!laAI5_(row)) return buoi_(row).map(() => [DK.GIO, DK.GIO_HET]);
   const g = String(row[DC['Giờ học']]).split(',').map(phut_);
-  return buoi_(row).map((d, i) => { const p = g[i] != null ? g[i] : g[0] != null ? g[0] : DK.AI5.GIO_CUOI * 60; return [hhmm_(p), hhmm_(p + DK.AI5.PHUT)]; });
+  return buoi_(row).map((d, i) => { const p = g[i] != null ? g[i] : g[0] != null ? g[0] : phut_(DK.AI5.GIO[DK.AI5.GIO.length - 1]); return [hhmm_(p), hhmm_(p + DK.AI5.PHUT)]; });
 };
-const gioChon_ = () => { const o = []; for (let h = DK.AI5.GIO_DAU; h <= DK.AI5.GIO_CUOI; h++) o.push(hhmm_(h * 60)); return o; };
+const gioChon_ = () => DK.AI5.GIO.slice();
 const tenGoi_ = row => laAI5_(row) ? DK.AI5.ten : row[DC['Gói']] + ' · ' + DK.GIA[row[DC['Gói']]].ten;
 
 /* Số học viên ĐÃ CK của một lớp ở từng ngày học */
@@ -508,14 +508,15 @@ function xacNhan_(sh, r) {
 /* Khoá 5 buổi: mỗi đăng ký một phòng riêng theo mã đăng ký */
 function phong_(row, d) { return DK.JITSI + (laAI5_(row) ? 'AI5-' + row[DC['Mã đăng ký']].replace('-', '') : row[DC['Lớp']].replace('-', '')) + '-' + d.replace(/-/g, ''); }
 const LAB_LINK = 'https://ai-lab.acgentic.com', TEST_LINK = 'https://ai-practical.acgentic.com/phan-lop/';
-function guiXacNhan_(row) {
+function guiXacNhan_(row, doi) {                                            // doi = true: email báo đổi lịch, cùng bảng lịch và tệp .ics mới
   const ai5 = laAI5_(row), lop = row[DC['Lớp']], b = buoi_(row), g = gioHoc_(row), id = row[DC['Mã đăng ký']], z = linkZalo_(ai5 ? 'AI5' : lop);
   const ds = b.map((d, i) => `<tr><td style="padding:4px 10px 4px 0"><b>Buổi ${i + 1}</b></td><td>${ngayVN_(d)} · ${g[i][0]}–${g[i][1]}</td><td style="padding-left:10px"><a href="${phong_(row, d)}">Vào phòng học</a></td></tr>`).join('');
   const choNao = ai5 ? `Lịch học <b>${DK.AI5.ten}</b> của bạn đã giữ (${row[DC['Loại giá']].toLowerCase()}${+row[DC['Số người']] > 1 ? ', ' + row[DC['Số người']] + ' người' : ''})`
     : `Bạn đã có chỗ ở lớp <b>${lop}</b> — gói <b>${tenGoi_(row)}</b>`;
   const html = `<div style="font:15px/1.6 Georgia,serif;color:#111;max-width:560px">
     <p>Chào ${esc_(row[DC['Họ tên']])},</p>
-    <p>SPAI đã nhận học phí <b>${tien_(soTien_(row[DC['Học phí (đ)']]))}</b>. ${choNao}, học online qua Jitsi Meet (trình duyệt hoặc điện thoại, không cần cài phần mềm).</p>
+    ${doi ? `<p><b>Lịch học của bạn đã thay đổi.</b> SPAI xin lỗi vì sự bất tiện này. Lịch mới ở bảng dưới, thay cho lịch đã gửi trước đó. Nếu lịch mới không phù hợp, gọi ${DK.HOTLINE}.</p>` : ''}
+    <p>${doi ? '' : `SPAI đã nhận học phí <b>${tien_(soTien_(row[DC['Học phí (đ)']]))}</b>. `}${choNao}, học online qua Jitsi Meet (trình duyệt hoặc điện thoại, không cần cài phần mềm).</p>
     <table style="border-collapse:collapse">${ds}</table>
     ${ai5 ? `<p><b>Mở giáo trình:</b> vào <a href="${LAB_LINK}">${LAB_LINK.slice(8)}</a>, bấm Đăng nhập, nhập Mã đăng ký <b>${id}</b> và số điện thoại <b>${row[DC['SĐT']]}</b>.${+row[DC['Số người']] > 1 ? ' Cả nhóm dùng chung mã này.' : ''} Trước buổi 1, làm mục "Chuẩn bị" ở đầu bài Buổi 1.</p>` : ''}
     ${ai5 && !row[DC['Mã test']] ? `<p><b>Bài test 10 phút:</b> làm tại <a href="${TEST_LINK}">${TEST_LINK.slice(8)}</a> và để lại số điện thoại này, để giảng viên chuẩn bị bài đúng trình độ.</p>` : ''}
@@ -523,14 +524,17 @@ function guiXacNhan_(row) {
     <p>Tệp lịch đính kèm: mở để thêm ${b.length} buổi vào lịch điện thoại / Google Calendar.</p>
     <p style="color:#555;font-size:13px">Mã đăng ký ${id} · Nội dung CK ${esc_(row[DC['Nội dung CK']])}<br>
     ${ai5 ? 'Học phí chưa gồm VAT. ' : ''}Huỷ trước buổi 1: hoàn 100% học phí. Sau buổi 1: không hoàn, ${ai5 ? 'cần đổi ngày giờ các buổi còn lại thì gọi SPAI' : 'được chuyển sang lớp khác trong tháng'}.<br>
+    ${ai5 ? 'Trường hợp bất khả kháng, SPAI báo trước ít nhất 1 tiếng để đổi khung giờ hoặc chuyển buổi học sang ngày khác trong tuần.<br>' : ''}
     Hỗ trợ: ${DK.HOTLINE} · ${DK.DON_VI}</p></div>`;
   const opt = { name: DK.TEN_GUI, replyTo: DK.BOSS_EMAIL, htmlBody: html, attachments: [Utilities.newBlob(ics_(row), 'text/calendar', 'SPAI-' + (ai5 ? 'AI-Agent' : lop) + '.ics')] };
-  MailApp.sendEmail(row[DC['Email']], 'SPAI · Xác nhận ' + (ai5 ? 'khoá AI Agent' : 'lớp ' + lop) + ' bắt đầu ' + ngayVN_(b[0]), 'Bản xem dạng HTML.', opt);
+  MailApp.sendEmail(row[DC['Email']], doi ? 'SPAI · Đổi lịch học ' + (ai5 ? 'khoá AI Agent' : 'lớp ' + lop) + ' · ' + id :
+    'SPAI · Xác nhận ' + (ai5 ? 'khoá AI Agent' : 'lớp ' + lop) + ' bắt đầu ' + ngayVN_(b[0]), 'Bản xem dạng HTML.', opt);
 }
 function ics_(row) {
   const ten = laAI5_(row) ? 'AI Agent' : row[DC['Lớp']], id = row[DC['Mã đăng ký']], g = gioHoc_(row);
   const t = (d, h) => d.replace(/-/g, '') + 'T' + h.replace(':', '') + '00';
   const ev = buoi_(row).map((d, i) => ['BEGIN:VEVENT', 'UID:' + id + '-' + (i + 1) + '@spai', 'DTSTAMP:' + Utilities.formatDate(new Date(), 'UTC', "yyyyMMdd'T'HHmmss'Z'"),
+    'SEQUENCE:' + Math.floor(Date.now() / 6e4),                              // số tăng dần để lịch gửi sau thay lịch gửi trước
     'DTSTART;TZID=Asia/Ho_Chi_Minh:' + t(d, g[i][0]), 'DTEND;TZID=Asia/Ho_Chi_Minh:' + t(d, g[i][1]),
     'SUMMARY:SPAI ' + ten + ' – buổi ' + (i + 1), 'LOCATION:' + phong_(row, d), 'END:VEVENT'].join('\r\n'));
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SPAI//Dao tao AI Agent//VI'].concat(ev).concat(['END:VCALENDAR']).join('\r\n');
@@ -543,11 +547,40 @@ function linkZalo_(lop) {
 }
 const esc_ = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-/* ---------- BOSS sửa tay trong Sheet: chọn "Đã CK" → gửi xác nhận (trigger onEdit cài trong caiDat) ---------- */
+/* ---------- Đổi lịch khi bất khả kháng ----------
+ * Trong tab "Đăng ký": sửa ô Buổi 1–5 (yyyy-MM-dd hoặc dd/MM/yyyy) và ô "Giờ học" (5 giờ, cách nhau dấu phẩy), rồi gõ
+ * "Đổi lịch" vào ô "Email đã gửi" → khách nhận email lịch mới + tệp .ics mới, ô tự về "Đã gửi".
+ * Có lỗi thì không gửi email, ô ghi lý do. Nhắn hoặc gọi thêm cho khách khi sát giờ học. */
+const DOI_LICH = /^\s*đổi lịch\s*$/i;
+function doiLich_(sh, r) {
+  const row = sh.getRange(r, 1, 1, DK.COT.length).getDisplayValues()[0], id = row[DC['Mã đăng ký']];
+  const b = buoi_(row), gio = String(row[DC['Giờ học']]).split(',').map(x => x.trim());
+  const ghi = v => sh.getRange(r, DC['Email đã gửi'] + 1).setValue(v);
+  let loi = '';
+  if (row[DC['Trạng thái TT']] !== 'Đã CK' || !laAI5_(row)) loi = 'chỉ dùng cho khoá 5 buổi đã CK';
+  else if (b.some(d => !/^\d{4}-\d{2}-\d{2}$/.test(d) || isNaN(Date.parse(d + 'T00:00:00Z')) || congNgay_(d, 0) !== d)) loi = 'ngày học không hợp lệ';
+  else if (b.some((d, i) => b.indexOf(d) !== i)) loi = 'hai buổi trùng ngày';
+  else if (gio.length !== DK.AI5.SO_BUOI || gio.some(g => phut_(g) == null)) loi = 'ô Giờ học phải có đủ ' + DK.AI5.SO_BUOI + ' giờ, ví dụ 20:00, 20:00, 14:00, 20:00, 20:00';
+  else {
+    const ban = lichBan_(dongDK_().rows.filter(x => x[DC['Mã đăng ký']] !== id)), g = gioHoc_(row), nay = Date.now();
+    const trung = b.filter((d, i) => tsVN_(d + ' ' + g[i][0]) > nay && biBan_(ban, d, g[i][0]));   // buổi đã học qua thì không xét
+    if (trung.length) loi = 'kín lịch ngày ' + trung.join(', ');
+  }
+  if (loi) { ghi('Chưa đổi lịch: ' + loi); nhatKy_('Đổi lịch không gửi được', id, 'Sheet (tay)', loi); return; }
+  let kq;
+  try { guiXacNhan_(row, true); kq = 'Đã gửi'; } catch (x) { kq = 'Lỗi: ' + x.message; }
+  ghi(kq);
+  nhatKy_(kq === 'Đã gửi' ? 'Gửi email đổi lịch' : 'Lỗi gửi email đổi lịch', id, 'Sheet (tay)', b.map((d, i) => d + ' ' + gio[i]).join(', '));
+}
+
+/* ---------- BOSS sửa tay trong Sheet: chọn "Đã CK" → gửi xác nhận; gõ "Đổi lịch" → gửi lịch mới (trigger onEdit cài trong caiDat) ---------- */
 function khiSuaSheet(e) {
   try {
     const sh = e.range.getSheet(); if (sh.getName() !== DK.TAB) return;
-    const cot = DC['Trạng thái TT'] + 1;
+    const cot = DC['Trạng thái TT'] + 1, cotMail = DC['Email đã gửi'] + 1;
+    if (e.range.getColumn() === cotMail && e.range.getLastColumn() === cotMail)
+      for (let r = Math.max(2, e.range.getRow()); r < e.range.getRow() + e.range.getNumRows(); r++)
+        if (DOI_LICH.test(sh.getRange(r, cotMail).getDisplayValue().normalize('NFC'))) doiLich_(sh, r);
     if (e.range.getColumn() > cot || e.range.getLastColumn() < cot) return;
     for (let i = 0; i < e.range.getNumRows(); i++) {
       const r = e.range.getRow() + i; if (r < 2) continue;
