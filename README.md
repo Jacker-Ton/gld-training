@@ -19,6 +19,7 @@ Trang giới thiệu, bài test đầu vào và đăng ký khoá AI Agent của 
 
 - **Bài test** (`/phan-lop/`) cho biết trình độ để giảng viên chuẩn bị bài, không bắt buộc. **Đăng ký** (`/dang-ky/`): chọn người học → chọn 5 ngày và giờ → thông tin → VietQR, tự xác nhận qua SePay.
 - Email xác nhận kèm lịch 5 buổi (.ics), link phòng học, nhóm Zalo và **Mã đăng ký** để đăng nhập Phòng Lab.
+- Mã lớp: `CN-<SĐT><MMyy>-<ddMMyyyy>` (cá nhân) hoặc `DN-…` (doanh nghiệp), theo ngày đăng ký. Khi học phí về, mã lớp tự vào tab **Nhóm Zalo** và SPAI nhận email nhắc tạo nhóm. Dán link nhóm vào cột B, khách tự nhận email có link.
 - Đăng ký chưa thanh toán sau 24 giờ tự huỷ. Giảng viên bận ngày hoặc giờ nào thì ghi vào tab **Ngày bận** của Sheet (để trống giờ là bận cả ngày).
 - Đổi lịch của một học viên: trong tab Đăng ký sửa các ô **Buổi** và **Giờ học**, rồi gõ `Đổi lịch` vào ô **Email đã gửi**. Khách nhận email lịch mới, ô tự về `Đã gửi`.
 - Học viên gói cũ: dòng đăng ký cũ vẫn đối soát, đăng nhập như trước; không nhận đăng ký mới hay gia hạn gói cũ.
