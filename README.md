@@ -21,7 +21,7 @@ Trang giới thiệu, bài test đầu vào và đăng ký khoá AI Agent của 
 
 - **Bài test** (`/phan-lop/`) cho biết trình độ để giảng viên chuẩn bị bài, không bắt buộc, không làm thì tính là Mới bắt đầu. **Đăng ký** (`/dang-ky/`): chọn người học → cá nhân chọn khung trống, doanh nghiệp chọn 5 ngày giờ → thông tin → VietQR, tự xác nhận qua SePay.
 - Email xác nhận kèm lịch 5 buổi (.ics), link phòng học, nhóm Zalo và **Mã đăng ký** để đăng nhập Phòng Lab.
-- Tài khoản nhận học phí: `DK.BANKS` trong Apps Script. Có từ hai tài khoản trở lên thì khách được chọn ở bước thanh toán, dòng đầu là mặc định. Liên kết ngân hàng trong SePay trước, rồi mới điền số tài khoản.
+- Tài khoản nhận học phí: `DK.BANKS` trong Apps Script. Có từ hai tài khoản trở lên thì khách được chọn ở bước thanh toán, dòng đầu là mặc định. Liên kết ngân hàng trong SePay trước, rồi mới điền số tài khoản. Mã kết nối SePay nằm ở Thuộc tính của tập lệnh: `SEPAY_TOKEN_CTY` (tài khoản SePay công ty), `SEPAY_TOKEN` (tài khoản SePay cũ). `lich5` trả `doiSoat` cho biết lần đọc gần nhất của từng tài khoản.
 - Xếp lớp: vào lớp cùng trình độ, trùng khung, chưa học buổi 1, còn chỗ (ưu tiên có người làm test cùng ngày, rồi cùng tuần); không có thì mở lớp mới. Đăng ký Thứ Hai đến Thứ Tư học trong tuần, sau đó sang tuần sau. Hết khung thì SPAI nhận email để xếp tay.
 - Mã lớp: `CN-<MMyy><số thứ tự>-<ngày buổi 1>` hoặc `DN-…`. Lớp mới tự vào tab **Nhóm Zalo** và SPAI nhận email nhắc tạo nhóm. Dán link nhóm vào cột B, cả lớp nhận email có link.
 - Đăng ký chưa thanh toán sau 24 giờ tự huỷ. Giảng viên bận ngày hoặc giờ nào thì ghi vào tab **Ngày bận** của Sheet (để trống giờ là bận cả ngày).

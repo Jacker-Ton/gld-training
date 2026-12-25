@@ -158,11 +158,12 @@ const DK = {
          MOI_NGAY: 2 },                              // tối đa hai buổi dạy mỗi ngày, không trùng giờ
   BAN_TAB: 'Ngày bận',
   // Tài khoản nhận học phí, khách chọn ở bước thanh toán; dòng đầu là mặc định. Dòng chưa có số tài khoản thì trang không hiện, SePay không đọc.
+  // token: tên thuộc tính tập lệnh giữ mã kết nối của tài khoản SePay đang nối ngân hàng đó (công ty và cá nhân là hai tài khoản SePay khác nhau).
   // Chỉ điền số tài khoản SAU KHI đã liên kết ngân hàng đó trong SePay, nếu không tiền về mà máy không tự xác nhận.
   BANKS: [
-    { code: 'mb', bin: '970422', label: 'MB Bank', account: '1278558888', name: 'CTY TNHH GP CN SPAI' },
-    { code: 'tpb', bin: '970423', label: 'TPBank', account: '', name: '' },
-    { code: 'mb', bin: '970422', label: 'MB Bank (cá nhân, cũ)', account: '0974393727', name: 'TON BINH TINH', an: true }   // không hiện với khách, vẫn đối soát người đã lưu mã QR cũ
+    { code: 'mb', bin: '970422', label: 'MB Bank', account: '1278558888', name: 'CTY TNHH GP CN SPAI', token: 'SEPAY_TOKEN_CTY' },
+    { code: 'tpb', bin: '970423', label: 'TPBank', account: '', name: '', token: 'SEPAY_TOKEN_CTY' },
+    { code: 'mb', bin: '970422', label: 'MB Bank (cá nhân, cũ)', account: '0974393727', name: 'TON BINH TINH', token: 'SEPAY_TOKEN', an: true }   // không hiện với khách, vẫn đối soát người đã lưu mã QR cũ
   ],
   GIA: { BB: { tc: 2000000, ud: 1600000, ten: 'Basic Begin', max: 10 },
          P2P: { tc: 3500000, ud: 3200000, ten: 'Project Practice Pro', max: 8 },
@@ -231,14 +232,7 @@ function nangCot_(sh) {
   });
 }
 
-/* Chạy tay 1 lần: dán token SePay vào giữa hai dấu nháy, bấm Chạy, rồi XOÁ token khỏi mã và lưu lại. */
-function caiTokenSePay() {
-  const token = '';
-  if (!token) throw new Error('Dán token SePay vào biến token trước khi chạy');
-  PropertiesService.getScriptProperties().setProperty('SEPAY_TOKEN', token.trim());
-  const r = syncSePay();
-  Logger.log('Kết quả đối soát thử: ' + JSON.stringify(r));
-}
+/* Mã kết nối SePay đặt ở Cài đặt dự án → Thuộc tính của tập lệnh, KHÔNG dán vào mã. Tên thuộc tính của từng tài khoản: DK.BANKS[].token. */
 
 /* ---------- tiện ích ---------- */
 const so_ = () => SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
@@ -425,7 +419,7 @@ function dangKyGet_(p) {
   }
   if (p.action === 'lich5') {
     const L = DK.AI5.LOAI, rows = dongDK_().rows, ban = lichBan_(rows), tu = tuNgay_(), den = denNgay_(), cuoi = congThang_(den);
-    return { ok: true, gia: { CN: L.CN.gia, DN: L.DN.gia }, gio: DK.AI5.GIO_DN, khung: khungTuan_(rows), lopToiDa: DK.AI5.LOP_TOI_DA, phut: DK.AI5.PHUT, moiNgay: DK.AI5.MOI_NGAY, tu: tu, den: den, cuoi: cuoi,
+    return { ok: true, gia: { CN: L.CN.gia, DN: L.DN.gia }, doiSoat: doiSoat_(), gio: DK.AI5.GIO_DN, khung: khungTuan_(rows), lopToiDa: DK.AI5.LOP_TOI_DA, phut: DK.AI5.PHUT, moiNgay: DK.AI5.MOI_NGAY, tu: tu, den: den, cuoi: cuoi,
              ban: Object.keys(ban).filter(d => d >= tu && d <= cuoi).sort().reduce((o, d) => { o[d] = ban[d]; return o; }, {}) };
   }
   if (p.action === 'lich' || p.action === 'tiep') return { ok: false, error: GOI_CU_DUNG };
@@ -531,15 +525,14 @@ function khachBaoCK_(id) {
 
 /* ---------- đối soát SePay (trigger 5 phút + khi trang hỏi trạng thái) ---------- */
 function syncSePay(choMs) {
-  const P = PropertiesService.getScriptProperties(), token = P.getProperty('SEPAY_TOKEN');
-  if (!token) return { ok: false, error: 'NO_TOKEN' };
+  const P = PropertiesService.getScriptProperties();
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(typeof choMs === 'number' ? choMs : 30000)) return { ok: false, error: 'BUSY' };
   try {
     nangZalo_();
     let doc = 0, khop = 0; const loi = [];
     bankDoc_().forEach(tk => {                                              // một tài khoản lỗi không làm dừng tài khoản kia
-      try { const k = docSePay_(P, token, tk); doc += k.doc; khop += k.khop; } catch (x) { loi.push(tk.label + ': ' + x); }
+      try { const k = docSePay_(P, tk); doc += k.doc; khop += k.khop; } catch (x) { loi.push(tk.label + ': ' + x); }
     });
     if (!loi.length) { P.deleteProperty('SEPAY_LOI_AT'); return { ok: true, doc: doc, khop: khop }; }
     throw new Error(loi.join(' | '));
@@ -551,8 +544,10 @@ function syncSePay(choMs) {
   } finally { lock.releaseLock(); }
 }
 const bankDoc_ = () => DK.BANKS.filter(b => b.account), bankNhan_ = () => bankDoc_().filter(b => !b.an);
+const doiSoat_ = () => bankDoc_().map(b => ({ so: '…' + b.account.slice(-4), hien: !b.an, doc: +PropertiesService.getScriptProperties().getProperty('SEPAY_DOC_' + b.account) || 0 }));
 /* Đọc giao dịch mới của một tài khoản; mỗi tài khoản nhớ mốc riêng (tài khoản đầu tiên giữ tên mốc cũ) */
-function docSePay_(P, token, tk) {
+function docSePay_(P, tk) {
+  const token = (P.getProperty(tk.token) || '').trim(); if (!token) throw new Error('chưa đặt ' + tk.token + ' trong Thuộc tính của tập lệnh');
   const moc = tk.account === '0974393727' ? 'SEPAY_LAST_ID' : 'SEPAY_LAST_ID_' + tk.code + '_' + tk.account;
   const tu = +P.getProperty(moc) || 0;
   const url = 'https://my.sepay.vn/userapi/transactions/list?account_number=' + tk.account + '&limit=200' +
@@ -591,7 +586,7 @@ function docSePay_(P, token, tk) {
       xacNhan_(t.sh, c.r);
     });
   }
-  P.setProperty(moc, String(maxId));
+  P.setProperty(moc, String(maxId)); P.setProperty('SEPAY_DOC_' + tk.account, String(Date.now()));   // lần đọc được gần nhất, trang lich5 báo lại
   return { doc: txs.length, khop: khop };
 }
 
