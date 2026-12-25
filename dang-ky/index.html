@@ -346,6 +346,7 @@ async function saveQr(){const c=qrCard();if(!c)return;const btn=$("#btnSaveQr"),
 (()=>{const u=new URLSearchParams(location.search);
   if([...u.keys()].length)history.replaceState(null,"",location.pathname);
   if(u.get("tiep")){ve();$("#man").insertAdjacentHTML("afterbegin",'<div class="canh" style="margin-top:20px">Các gói học theo tháng đã dừng. SPAI hiện chỉ còn khoá AI Agent 5 buổi bên dưới.</div>');return}
+  if(!S.pay&&S.loai==="CN"&&S.b>1&&!(S.khung||[]).length)S.b=1;   // bản nháp từ lúc còn chọn 5 ngày: về chọn khung trống
   if(!S.pay){if(/^0\d{9,10}$/.test(sdt(u.get("sdt"))))S.sdt=sdt(u.get("sdt"));if(/^T\d{14}$/.test(u.get("ma")||""))S.maTest=u.get("ma");if(CFG.LOAI[u.get("loai")]&&!S.loai)S.loai=u.get("loai");luu()}
   ve()})();
 </script></body></html>
