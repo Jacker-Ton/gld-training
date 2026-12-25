@@ -33,6 +33,7 @@ button:focus-visible,a:focus-visible,.opt:focus-within{outline:2px solid var(--g
 .opt input{position:absolute;opacity:0;pointer-events:none}
 .opt:has(input:checked){border:2px solid var(--gold2);background:var(--hl);padding:11px}
 .opt:has(input:disabled){opacity:.45;cursor:not-allowed}
+.hai{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .opt b{font-size:18px}.opt .gia{font-size:15px;color:var(--ink2)}.opt .gia b{font-size:15px;color:var(--ink)}.opt .gia s{opacity:.75}
 .tag{position:absolute;top:10px;right:10px;font-size:12px;letter-spacing:.06em;background:var(--btn-bg);color:var(--btn-fg);padding:1px 7px;font-weight:700}
 .lop2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -101,6 +102,9 @@ const ngayNgan=s=>s.slice(8,10)+"/"+s.slice(5,7);
 const thang=(s,n)=>{const y=+s.slice(0,4),m=+s.slice(5,7)-1+n,cuoi=new Date(Date.UTC(y,m+1,0)).getUTCDate();return new Date(Date.UTC(y,m,Math.min(+s.slice(8,10),cuoi))).toISOString().slice(0,10)};
 const sdt=v=>{let p=String(v||"").replace(/\D/g,"");if(/^84\d{9,10}$/.test(p))p="0"+p.slice(2);return p};
 const KHOA="spaiDK:v3";
+/* Tài khoản khách đang chọn để chuyển vào; danh sách do máy chủ trả khi đăng ký (chỉ gồm tài khoản đã nối đối soát) */
+const dsNhan=()=>S.pay&&S.pay.nhan&&S.pay.nhan.length?S.pay.nhan:[CFG.BANK];
+const nhan=()=>dsNhan().find(b=>b.code+b.account===S.pay.bank)||dsNhan()[0];
 const MOI=()=>({b:0,loai:"",soNguoi:1,khung:[],buoi:[],gio:{},gioChung:"20:00",ten:"",sdt:"",email:"",tenDN:"",hoaDon:false,mst:"",diaChi:"",maTest:"",pay:null});
 /* Lớp ghép: máy chủ bản mới trả LICH.khung; máy chủ bản cũ thì cá nhân vẫn chọn 5 ngày như trước */
 const ghep=()=>S.loai==="CN"&&(LICH?!!LICH.khung:S.khung.length>0), maKhung=k=>k.thu+" "+k.gio;
@@ -194,11 +198,12 @@ function veThanhToan(){const p=S.pay;if(!p)return"";
   const han=new Date((p.at||Date.now())+CFG.HOLD_GIO*3600e3),hanChu=pad(han.getHours())+":"+pad(han.getMinutes())+" "+pad(han.getDate())+"/"+pad(han.getMonth()+1);
   return `<div class="stack"><p class="cap">Bước 4 / 4 · Thanh toán</p><h2>Chuyển khoản học phí</h2>
   <p class="muted small">${CFG.LOAI[p.loai].ten}${p.loai==="DN"?" · "+p.soNguoi+" người":""}${p.buoi.map((d,i)=>" · "+ngayNgan(d)+" "+p.gio[i]).join("")}</p>${p.duKien?`<div class="box"><b>Lịch dự kiến, chốt khi nhận học phí</b><span>${THU[new Date(p.duKien.buoi[0]+"T00:00:00Z").getUTCDay()]} ${p.duKien.gio[0]}–${hetGio(p.duKien.gio[0])}, 5 buổi: ${p.duKien.buoi.map(ngayNgan).join(", ")}</span><span>Lớp trình độ: ${esc(p.duKien.trinhDo)}</span></div>`:""}
+  ${dsNhan().length>1?`<h3 id="chonNH">Chuyển vào ngân hàng nào?</h3><div class="hai" role="radiogroup" aria-labelledby="chonNH">${dsNhan().map(b=>`<label class="opt"><input type="radio" name="nhan" value="${esc(b.code+b.account)}" ${b===nhan()?"checked":""}><b>${esc(b.label)}</b><span class="muted small">${esc(b.account)}</span></label>`).join("")}</div>`:""}
   <div class="qrbig" id="qrBig"></div>
   <div class="qrbtns"><button class="pri" id="btnBank">Chuyển khoản</button><button class="sec" id="btnSaveQr">Lưu ảnh QR</button></div>
   <div class="box"><dl class="tom"><dt>Số tiền</dt><dd class="amount">${tien(p.fee)}</dd>
     <dt>Nội dung</dt><dd><b id="memo">${esc(p.memo)}</b> <button class="copy" id="cpMemo">Chép</button></dd>
-    <dt>Tài khoản</dt><dd>${CFG.BANK.label} · <b>${CFG.BANK.account}</b> <button class="copy" id="cpAcc">Chép</button><br>${CFG.BANK.name}</dd></dl>
+    <dt>Tài khoản</dt><dd>${esc(nhan().label)} · <b>${esc(nhan().account)}</b> <button class="copy" id="cpAcc">Chép</button><br>${esc(nhan().name)}</dd></dl>
     <p class="muted small">Ghi đúng nội dung để hệ thống tự xác nhận. Chuyển trước <b>${hanChu}</b>, sau đó đăng ký tự huỷ.</p></div>
   <p class="waiting"><span class="dot"></span><span id="choTien">${p.daBao?"Đã ghi nhận bạn báo chuyển khoản. Đang chờ tiền về…":"Đang chờ tiền về, trang tự cập nhật khi nhận được."}</span></p>
   <div class="nav"><button class="sec" id="daCK" ${p.daBao?"disabled":""}>Tôi đã chuyển khoản</button></div>
@@ -222,9 +227,10 @@ function sauVe(){clearInterval(poll);
   on("toiB3",()=>{if(!duNgay())return;S.b=2;luu();ve()});
   on("xacNhan",xacNhan);on("lamLai",()=>{const giu={ten:S.ten,sdt:S.sdt,email:S.email,tenDN:S.tenDN,maTest:S.maTest,loai:S.loai,soNguoi:S.soNguoi};S=Object.assign(MOI(),giu);LICH=null;luu();ve()});
   on("btnBank",openBanks);on("btnSaveQr",saveQr);on("daCK",baoCK);
-  on("cpMemo",e=>chep(S.pay.memo,e.target));on("cpAcc",e=>chep(CFG.BANK.account,e.target));
+  on("cpMemo",e=>chep(S.pay.memo,e.target));on("cpAcc",e=>chep(nhan().account,e.target));
   document.querySelectorAll('input[name=loai]').forEach(x=>x.onchange=()=>{S.loai=x.value;if(S.loai==="CN")S.soNguoi=1;luu();ve(true);$(`input[name=loai][value=${S.loai}]`).focus({preventScroll:true})});
   document.querySelectorAll('input[name=so]').forEach(x=>x.onchange=()=>{S.soNguoi=+x.value;luu()});
+  document.querySelectorAll('input[name=nhan]').forEach(x=>x.onchange=()=>{S.pay.bank=x.value;luu();ve(true);const c=$("input[name=nhan]:checked");if(c)c.focus({preventScroll:true})});
   const hd=$("#hoaDon");if(hd)hd.onchange=()=>{$("#hdBox").hidden=!hd.checked};
   if(S.b===1){if(LICH)ganLich();else if(!giuTai)taiLich()}
   if(S.b===3&&S.pay){if(S.pay.step==="pay"){veQR();kiemTT();poll=setInterval(kiemTT,8000)}else if(S.pay.step==="done"&&S.pay.zalo)veQRZalo()}}
@@ -273,12 +279,12 @@ async function xacNhan(){baoLoi("");
     if(r.kin){S.buoi=S.buoi.filter(d=>!r.kin.includes(d));S.b=1;LICH=null;luu();giuTai=true;ve();giuTai=false;await taiLich();baoLoi(r.error);return}   // vừa có người lấy giờ này → về chọn lại, giữ các buổi còn trống
     baoLoi(r.error||"Chưa đăng ký được, thử lại.");return}
   if(!r.id){baoLoi("Chưa đăng ký được, thử lại.");return}
-  S.pay={id:r.id,memo:r.memo,fee:r.fee,loai:r.loai,soNguoi:r.soNguoi,buoi:r.buoi,gio:r.gio,khung:r.buoi.length?[]:[...S.khung],duKien:r.duKien,at:r.at||Date.now(),step:"pay"};S.b=3;luu();ve()}
+  S.pay={id:r.id,memo:r.memo,fee:r.fee,loai:r.loai,soNguoi:r.soNguoi,buoi:r.buoi,gio:r.gio,khung:r.buoi.length?[]:[...S.khung],duKien:r.duKien,nhan:r.nhan,at:r.at||Date.now(),step:"pay"};S.b=3;luu();ve()}
 
 /* ===== VietQR động (EMVCo) — cùng cách tạo mã với trang thư mời ===== */
 function tlv(id,v){return id+pad(v.length)+v}
 function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
-function vietqr(memo,fee){const acc=tlv("00","A000000727")+tlv("01",tlv("00",CFG.BANK.bin)+tlv("01",CFG.BANK.account))+tlv("02","QRIBFTTA");
+function vietqr(memo,fee){const acc=tlv("00","A000000727")+tlv("01",tlv("00",nhan().bin)+tlv("01",nhan().account))+tlv("02","QRIBFTTA");
   const p=tlv("00","01")+tlv("01","12")+tlv("38",acc)+tlv("53","704")+tlv("54",String(fee))+tlv("58","VN")+tlv("62",tlv("08",memo))+"6304";return p+crc16(p)}
 function veQR(){const b=$("#qrBig");if(!b)return;b.innerHTML="";if(window.QRCode)new QRCode(b,{text:vietqr(S.pay.memo,S.pay.fee),width:420,height:420,colorDark:"#070E1C",colorLight:"#FFFFFF",correctLevel:QRCode.CorrectLevel.M});
   else b.innerHTML='<span style="color:#3A4660;font-size:13px;text-align:center">Không tải được mã QR. Chuyển khoản theo thông tin bên dưới.</span>'}
@@ -306,10 +312,10 @@ async function taiBanks(){if(bankApps)return bankApps;
   if(!bankApps)bankApps=BANK_FALLBACK;const seen={};
   bankApps=bankApps.filter(a=>!seen[a.appName]&&(seen[a.appName]=1)).sort((a,b)=>(b.autofill-a.autofill)||((b.monthlyInstall||0)-(a.monthlyInstall||0)));return bankApps}
 function bankLink(appId){const p=S.pay,back=location.origin+location.pathname;
-  return "https://dl.vietqr.io/pay?app="+encodeURIComponent(appId)+"&ba="+CFG.BANK.account+"@"+CFG.BANK.code+"&am="+p.fee+"&tn="+encodeURIComponent(p.memo)+"&bn="+encodeURIComponent(CFG.BANK.name)+"&url="+encodeURIComponent(back)}
+  return "https://dl.vietqr.io/pay?app="+encodeURIComponent(appId)+"&ba="+nhan().account+"@"+nhan().code+"&am="+p.fee+"&tn="+encodeURIComponent(p.memo)+"&bn="+encodeURIComponent(nhan().name)+"&url="+encodeURIComponent(back)}
 async function openBanks(){dongBanks();const p=S.pay,w=document.createElement("div");w.className="banks";w.id="bankSheet";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");
   w.innerHTML=`<div class="sheet"><div class="sheet-h"><span class="cap">Chọn app ngân hàng</span><button class="x" id="bankX" aria-label="Đóng">×</button></div>
-    <p class="muted small">Chuyển <b>${tien(p.fee)}</b> tới ${CFG.BANK.label} · ${CFG.BANK.account} · ${CFG.BANK.name}, nội dung <b>${esc(p.memo)}</b> (tự chép sẵn khi bạn chọn app).</p>
+    <p class="muted small">Chuyển <b>${tien(p.fee)}</b> tới ${esc(nhan().label)} · ${esc(nhan().account)} · ${esc(nhan().name)}, nội dung <b>${esc(p.memo)}</b> (tự chép sẵn khi bạn chọn app).</p>
     ${MOBILE?"":`<p class="small" style="color:var(--warn)">Nút này mở app ngân hàng trên <b>điện thoại</b>. Đang dùng máy tính: quét mã QR bằng điện thoại.</p>`}
     <input type="text" id="bankQ" placeholder="Tìm ngân hàng (VD: MB, Vietcombank…)" autocomplete="off" aria-label="Tìm ngân hàng">
     <div class="bank-grid" id="bankGrid"><p class="muted">Đang tải danh sách ngân hàng…</p></div><div class="trang" id="bankTrang"></div>
@@ -330,7 +336,7 @@ function qrCard(){const src=$("#qrBig canvas")||$("#qrBig img");if(!src)return n
   const W=640,H=820,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   g.fillStyle="#fff";g.fillRect(0,0,W,H);g.imageSmoothingEnabled=false;g.drawImage(src,70,40,500,500);
   g.fillStyle="#070E1C";g.textAlign="center";g.font="bold 34px 'Times New Roman',serif";g.fillText(tien(p.fee),W/2,600);
-  g.font="bold 30px 'Times New Roman',serif";g.fillText(p.memo,W/2,650);g.font="24px 'Times New Roman',serif";g.fillText(CFG.BANK.label+" · "+CFG.BANK.account+" · "+CFG.BANK.name,W/2,700);
+  g.font="bold 30px 'Times New Roman',serif";g.fillText(p.memo,W/2,650);g.font="24px 'Times New Roman',serif";g.fillText(nhan().label+" · "+nhan().account+" · "+nhan().name,W/2,700);
   g.fillStyle="#3A4660";g.font="italic 22px 'Times New Roman',serif";g.fillText("SPAI · Khoá AI Agent 5 buổi",W/2,750);return c}
 async function saveQr(){const c=qrCard();if(!c)return;const btn=$("#btnSaveQr"),ten="SPAI-QR-"+S.pay.memo.replace(/[^\w-]+/g,"_")+".png";
   const blob=await new Promise(r=>c.toBlob(r,"image/png"));const file=blob&&new File([blob],ten,{type:"image/png"});

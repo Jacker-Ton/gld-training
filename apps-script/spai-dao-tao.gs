@@ -138,14 +138,14 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
  *  - Học viên gói cũ học hết quyền lợi đã mua: dòng cũ vẫn đối soát, gửi xác nhận, đăng nhập Phòng Lab như trước;
  *    không nhận đăng ký mới và không gia hạn gói cũ.
  *  - Bất khả kháng: báo học viên trước ít nhất 1 tiếng để đổi khung giờ hoặc chuyển ngày khác trong tuần (xem doiLich_).
- * Giữ từ chính sách duyệt 07/12/2026: TK nhận MB 0974393727, tự đối soát SePay; chỉ đăng ký "Đã CK" mới giữ ngày;
+ * Giữ từ chính sách duyệt 07/12/2026: tiền vào tài khoản trong DK.BANKS, tự đối soát SePay; chỉ đăng ký "Đã CK" mới giữ ngày;
  *  quá 24 giờ chưa CK tự huỷ; hoàn 100% nếu báo trước buổi 1, sau buổi 1 không hoàn; ô "Cần hoá đơn" + MST, BOSS xuất tay.
  *
  * GET  ?action=test&q=<SĐT hoặc mã test>   → kết quả test gần nhất còn hạn {goi, ma, ngay}
  * GET  ?action=lich5                        → giá + khung lớp ghép còn nhận (cá nhân) + khoảng ngày, giờ, lịch bận (doanh nghiệp)
  * GET  ?action=status&id=<mã đăng ký>       → PENDING / PAID / PAID_HOLD / CANCELLED (đã CK: + mã lớp, lịch, link Zalo)
  * POST {action:'dangky', goi:'AI5', loai:'CN', khung:[{thu:0–6, gio}], …} hoặc
- *      {…, loai:'DN', soNguoi, buoi:[5 × {ngay, gio}], …} → ghi tab "Đăng ký", trả {id, memo, fee, buoi, gio, duKien}
+ *      {…, loai:'DN', soNguoi, buoi:[5 × {ngay, gio}], …} → ghi tab "Đăng ký", trả {id, memo, fee, buoi, gio, duKien, nhan: [tài khoản nhận]}
  * POST {action:'paid', id}                  → khách báo đã CK → "Khách báo đã CK – chờ đối soát" + email BOSS
  * ===================================================================================================== */
 const DK = {
@@ -157,7 +157,12 @@ const DK = {
          LOAI: { CN: { ten: 'Cá nhân', gia: 3500000, nguoi: 1 }, DN: { ten: 'Doanh nghiệp', gia: 7300000, nguoi: 5 } },
          MOI_NGAY: 2 },                              // tối đa hai buổi dạy mỗi ngày, không trùng giờ
   BAN_TAB: 'Ngày bận',
-  BANK: { account: '0974393727', name: 'TON BINH TINH', label: 'MB Bank' },
+  // Tài khoản nhận học phí, khách chọn ở bước thanh toán; dòng đầu là mặc định. Dòng chưa có số tài khoản thì trang không hiện, SePay không đọc.
+  // Chỉ điền số tài khoản SAU KHI đã liên kết ngân hàng đó trong SePay, nếu không tiền về mà máy không tự xác nhận.
+  BANKS: [
+    { code: 'mb', bin: '970422', label: 'MB Bank', account: '0974393727', name: 'TON BINH TINH' },
+    { code: 'tpb', bin: '970423', label: 'TPBank', account: '', name: '' }
+  ],
   GIA: { BB: { tc: 2000000, ud: 1600000, ten: 'Basic Begin', max: 10 },
          P2P: { tc: 3500000, ud: 3200000, ten: 'Project Practice Pro', max: 8 },
          '2M': { tc: 5000000, ud: 4800000, ten: 'Master Mind', max: 6 } },
@@ -495,7 +500,7 @@ function dangKyPost_(d) {
     if (k.loi) return { ok: false, error: k.loi, kin: k.kin };
     if (ghep && !xep) return { ok: false, error: 'Các khung bạn chọn đang kín. Chọn thêm khung khác, hoặc gọi ' + DK.HOTLINE + ' để SPAI xếp giúp.', khungKin: true };
     const cho = cung.filter(r => r[DC['Trạng thái TT']] === DK.STATUS[0] && +r[DC['Số người']] === soNguoi && r[DC['Email']] === email && Date.now() - tsVN_(r[0]) < DK.HOLD_GIO * 3600e3).pop();
-    if (cho) return { ok: true, cu: true, id: cho[DC['Mã đăng ký']], memo: cho[DC['Nội dung CK']], fee: soTien_(cho[DC['Học phí (đ)']]), goi: 'AI5', loai: d.loai, soNguoi: soNguoi, buoi: ghep ? [] : k.buoi, gio: k.gio, duKien: duKien, at: tsVN_(cho[0]) };
+    if (cho) return { ok: true, cu: true, id: cho[DC['Mã đăng ký']], memo: cho[DC['Nội dung CK']], fee: soTien_(cho[DC['Học phí (đ)']]), goi: 'AI5', loai: d.loai, soNguoi: soNguoi, buoi: ghep ? [] : k.buoi, gio: k.gio, duKien: duKien, nhan: bankNhan_(), at: tsVN_(cho[0]) };
     const duoi = ('000' + Math.floor(Math.random() * 1e4)).slice(-4);
     const id = 'SP' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss') + '-' + duoi;
     const memo = 'SPAI5' + (d.loai === 'DN' ? 'D' : 'C') + duoi + '_' + sdt;   // đuôi ngẫu nhiên: một SĐT đăng ký nhiều lần không trùng nội dung CK
@@ -509,7 +514,7 @@ function dangKyPost_(d) {
     const moi = t.sh.getLastRow() + 1, vung = t.sh.getRange(moi, 1, 1, DK.COT.length);
     vung.setNumberFormat('@'); vung.setValues([row]);                       // đặt định dạng chữ rồi mới ghi → giữ số 0 SĐT, ngày dạng yyyy-MM-dd
     nhatKy_('Đăng ký mới', id, 'Khách (web)', L.ten + ' · ' + soNguoi + ' người · ' + (ghep ? 'khung ' + chuKhung : k.buoi.map((x, i) => x + ' ' + k.gio[i]).join(', ')) + ' · ' + tien_(L.gia));
-    return { ok: true, id: id, memo: memo, fee: L.gia, goi: 'AI5', loai: d.loai, soNguoi: soNguoi, buoi: ghep ? [] : k.buoi, gio: k.gio, duKien: duKien, at: Date.now() };
+    return { ok: true, id: id, memo: memo, fee: L.gia, goi: 'AI5', loai: d.loai, soNguoi: soNguoi, buoi: ghep ? [] : k.buoi, gio: k.gio, duKien: duKien, nhan: bankNhan_(), at: Date.now() };
   } finally { lock.releaseLock(); }
 }
 function khachBaoCK_(id) {
@@ -531,51 +536,62 @@ function syncSePay(choMs) {
   if (!lock.tryLock(typeof choMs === 'number' ? choMs : 30000)) return { ok: false, error: 'BUSY' };
   try {
     nangZalo_();
-    const tu = +P.getProperty('SEPAY_LAST_ID') || 0;
-    const url = 'https://my.sepay.vn/userapi/transactions/list?account_number=' + DK.BANK.account + '&limit=200' +
-      (tu ? '&since_id=' + (tu + 1) : '&transaction_date_min=' + encodeURIComponent(Utilities.formatDate(new Date(Date.now() - 3 * 864e5), TZ, 'yyyy-MM-dd HH:mm:ss')));
-    const res = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
-    if (res.getResponseCode() !== 200) throw new Error('SePay HTTP ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
-    const txs = (JSON.parse(res.getContentText()).transactions || []).filter(x => +x.id > tu).sort((a, b) => a.id - b.id);
-    let maxId = tu, khop = 0;
-    if (txs.length) {
-      const t = dongDK_();
-      const cho = t.rows.map((row, i) => ({ r: i + 2, row: row, key: norm_(row[DC['Nội dung CK']]) }))
-        .filter(x => x.key && x.row[DC['Trạng thái TT']] !== 'Đã CK' && x.row[DC['Trạng thái TT']] !== 'Đã hoàn tiền');
-      txs.forEach(x => {
-        maxId = Math.max(maxId, +x.id);
-        const tien = +x.amount_in || 0; if (tien <= 0) return;
-        const nd = norm_(x.transaction_content);
-        const mo = `SePay #${x.id} · ${tien_(tien)} · ${x.transaction_date} · "${x.transaction_content}"`;
-        let hits = cho.filter(c => nd.indexOf(c.key) >= 0 && !c.xong);
-        const dangCho = hits.filter(c => !/^Huỷ/.test(c.row[DC['Trạng thái TT']]));
-        if (dangCho.length === 1) hits = dangCho;
-        if (!hits.length) { if (/SP((BB|P2P|2M)[AB]|AI5[CD])\d{4}/.test(nd)) { nhatKy_('Tiền vào giống học phí SPAI nhưng không khớp đăng ký', '', 'SePay', mo); baoBoss_('CK không khớp đăng ký', mo + '\nKiểm tra tay trong tab Đăng ký.'); } return; }
-        const c = hits[0], id = c.row[DC['Mã đăng ký']], st = c.row[DC['Trạng thái TT']];
-        if (hits.length > 1) { nhatKy_('CK khớp nhiều đăng ký – cần BOSS', id, 'SePay', mo); baoBoss_('CK khớp nhiều đăng ký', mo); return; }
-        const can = soTien_(c.row[DC['Học phí (đ)']]);
-        if (tien < can) { nhatKy_('CK thiếu tiền – cần BOSS', id, 'SePay', mo); baoBoss_('CK thiếu tiền – ' + c.row[DC['Họ tên']], mo + '\nMã ' + id + ', học phí ' + tien_(can) + '.'); return; }
-        c.xong = true;
-        t.sh.getRange(c.r, DC['Ghi chú đối soát'] + 1).setValue(mo);
-        if (/^Huỷ/.test(st)) {                                               // CK sau khi đã huỷ → để BOSS quyết
-          t.sh.getRange(c.r, DC['Trạng thái TT'] + 1).setValue(DK.STATUS[1]);
-          nhatKy_('CK sau khi đã huỷ – chờ BOSS', id, 'SePay', mo);
-          baoBoss_('CK sau khi đăng ký đã huỷ – ' + c.row[DC['Họ tên']], mo + '\nMã ' + id + '. Còn chỗ thì chọn "Đã CK" để gửi xác nhận, không thì hoàn tiền + chọn "Đã hoàn tiền".');
-          return;
-        }
-        t.sh.getRange(c.r, DC['Trạng thái TT'] + 1).setValue('Đã CK');
-        nhatKy_('Tự đối soát: Đã CK', id, 'SePay', mo); khop++;
-        xacNhan_(t.sh, c.r);
-      });
-    }
-    P.setProperty('SEPAY_LAST_ID', String(maxId)); P.deleteProperty('SEPAY_LOI_AT');
-    return { ok: true, doc: txs.length, khop: khop };
+    let doc = 0, khop = 0; const loi = [];
+    bankNhan_().forEach(tk => {                                              // một tài khoản lỗi không làm dừng tài khoản kia
+      try { const k = docSePay_(P, token, tk); doc += k.doc; khop += k.khop; } catch (x) { loi.push(tk.label + ': ' + x); }
+    });
+    if (!loi.length) { P.deleteProperty('SEPAY_LOI_AT'); return { ok: true, doc: doc, khop: khop }; }
+    throw new Error(loi.join(' | '));
   } catch (x) {
     nhatKy_('Lỗi đối soát SePay', '', 'Hệ thống', String(x));
     const last = +P.getProperty('SEPAY_LOI_AT') || 0;
     if (Date.now() - last > 6 * 3600e3) { P.setProperty('SEPAY_LOI_AT', String(Date.now())); baoBoss_('Đối soát SePay đang lỗi – chuyển sang đối soát tay', String(x)); }
     return { ok: false, error: String(x) };
   } finally { lock.releaseLock(); }
+}
+const bankNhan_ = () => DK.BANKS.filter(b => b.account);
+/* Đọc giao dịch mới của một tài khoản; mỗi tài khoản nhớ mốc riêng (tài khoản đầu tiên giữ tên mốc cũ) */
+function docSePay_(P, token, tk) {
+  const moc = tk.account === '0974393727' ? 'SEPAY_LAST_ID' : 'SEPAY_LAST_ID_' + tk.code + '_' + tk.account;
+  const tu = +P.getProperty(moc) || 0;
+  const url = 'https://my.sepay.vn/userapi/transactions/list?account_number=' + tk.account + '&limit=200' +
+    (tu ? '&since_id=' + (tu + 1) : '&transaction_date_min=' + encodeURIComponent(Utilities.formatDate(new Date(Date.now() - 3 * 864e5), TZ, 'yyyy-MM-dd HH:mm:ss')));
+  const res = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error('SePay HTTP ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
+  const txs = (JSON.parse(res.getContentText()).transactions || []).filter(x => +x.id > tu).sort((a, b) => a.id - b.id);
+  let maxId = tu, khop = 0;
+  if (txs.length) {
+    const t = dongDK_();
+    const cho = t.rows.map((row, i) => ({ r: i + 2, row: row, key: norm_(row[DC['Nội dung CK']]) }))
+      .filter(x => x.key && x.row[DC['Trạng thái TT']] !== 'Đã CK' && x.row[DC['Trạng thái TT']] !== 'Đã hoàn tiền');
+    txs.forEach(x => {
+      maxId = Math.max(maxId, +x.id);
+      const tien = +x.amount_in || 0; if (tien <= 0) return;
+      const nd = norm_(x.transaction_content);
+      const mo = `SePay #${x.id} · ${tk.label} · ${tien_(tien)} · ${x.transaction_date} · "${x.transaction_content}"`;
+      let hits = cho.filter(c => nd.indexOf(c.key) >= 0 && !c.xong);
+      const dangCho = hits.filter(c => !/^Huỷ/.test(c.row[DC['Trạng thái TT']]));
+      if (dangCho.length === 1) hits = dangCho;
+      if (!hits.length) { if (/SP((BB|P2P|2M)[AB]|AI5[CD])\d{4}/.test(nd)) { nhatKy_('Tiền vào giống học phí SPAI nhưng không khớp đăng ký', '', 'SePay', mo); baoBoss_('CK không khớp đăng ký', mo + '\nKiểm tra tay trong tab Đăng ký.'); } return; }
+      const c = hits[0], id = c.row[DC['Mã đăng ký']], st = c.row[DC['Trạng thái TT']];
+      if (hits.length > 1) { nhatKy_('CK khớp nhiều đăng ký – cần BOSS', id, 'SePay', mo); baoBoss_('CK khớp nhiều đăng ký', mo); return; }
+      const can = soTien_(c.row[DC['Học phí (đ)']]);
+      if (tien < can) { nhatKy_('CK thiếu tiền – cần BOSS', id, 'SePay', mo); baoBoss_('CK thiếu tiền – ' + c.row[DC['Họ tên']], mo + '\nMã ' + id + ', học phí ' + tien_(can) + '.'); return; }
+      c.xong = true;
+      t.sh.getRange(c.r, DC['Ghi chú đối soát'] + 1).setValue(mo);
+      if (/^Huỷ/.test(st)) {                                               // CK sau khi đã huỷ → để BOSS quyết
+        t.sh.getRange(c.r, DC['Trạng thái TT'] + 1).setValue(DK.STATUS[1]);
+        nhatKy_('CK sau khi đã huỷ – chờ BOSS', id, 'SePay', mo);
+        baoBoss_('CK sau khi đăng ký đã huỷ – ' + c.row[DC['Họ tên']], mo + '\nMã ' + id + '. Còn chỗ thì chọn "Đã CK" để gửi xác nhận, không thì hoàn tiền + chọn "Đã hoàn tiền".');
+        return;
+      }
+      t.sh.getRange(c.r, DC['Trạng thái TT'] + 1).setValue('Đã CK');
+      nhatKy_('Tự đối soát: Đã CK', id, 'SePay', mo); khop++;
+      xacNhan_(t.sh, c.r);
+    });
+  }
+  P.setProperty(moc, String(maxId));
+  return { doc: txs.length, khop: khop };
 }
 
 /* ---------- xác nhận + email ---------- */
