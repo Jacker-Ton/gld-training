@@ -126,9 +126,15 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
  * PHẦN 2 — ĐĂNG KÝ + THANH TOÁN KHOÁ AI AGENT 5 BUỔI (gói AI5)
  * Chốt 22/12/2026: bỏ ba gói BB / P2P / 2M, chỉ còn một khoá:
  *  - Cá nhân 3.500.000đ · Doanh nghiệp 7.300.000đ (tối đa 5 người). Giá CHƯA gồm VAT.
- *  - 5 buổi × 120 phút trong 1 tháng, học viên tự chọn 5 ngày bất kỳ, học online Jitsi Meet.
- *  - Mỗi ngày trong tuần có hai khung giờ 14:00–16:00 và 20:00–22:00, mỗi khung một lượt đăng ký (chốt 25/12/2026).
- *  - Bài test giữ lại để giảng viên chuẩn bị bài, KHÔNG bắt buộc trước khi đăng ký.
+ *  - 5 buổi × 120 phút, học online Jitsi Meet. Lịch chốt 25/12/2026:
+ *    + CÁ NHÂN học lớp ghép tối đa 10 người cùng trình độ, một khung cố định mỗi tuần (14:00–16:00 hoặc 20:00–22:00), 5 tuần.
+ *      Học viên chọn các khung mình trống; học phí về thì máy tự xếp lớp (xem xepLop_).
+ *    + DOANH NGHIỆP học riêng, tự chọn 5 ngày và giờ riêng trong một tháng.
+ *    + Mỗi ngày dạy tối đa hai buổi (DK.AI5.MOI_NGAY), tính cả lớp ghép lẫn doanh nghiệp, không trùng giờ.
+ *  - Bất khả kháng: báo học viên trước ít nhất 1 tiếng để đổi khung giờ hoặc chuyển ngày khác trong tuần (xem doiLich_).
+ *  - Mã lớp CN-<MMyy><số thứ tự>-<ngày buổi 1 ddMMyyyy>, doanh nghiệp là DN-… (xem maLop_). Lớp mới tự vào tab "Nhóm Zalo";
+ *    dán link nhóm vào cột B là cả lớp nhận email có link.
+ *  - Bài test KHÔNG bắt buộc. Không làm thì tính là "Mới bắt đầu".
  *  - Học viên gói cũ học hết quyền lợi đã mua: dòng cũ vẫn đối soát, gửi xác nhận, đăng nhập Phòng Lab như trước;
  *    không nhận đăng ký mới và không gia hạn gói cũ.
  *  - Bất khả kháng: báo học viên trước ít nhất 1 tiếng để đổi khung giờ hoặc chuyển ngày khác trong tuần (xem doiLich_).
@@ -136,17 +142,20 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
  *  quá 24 giờ chưa CK tự huỷ; hoàn 100% nếu báo trước buổi 1, sau buổi 1 không hoàn; ô "Cần hoá đơn" + MST, BOSS xuất tay.
  *
  * GET  ?action=test&q=<SĐT hoặc mã test>   → kết quả test gần nhất còn hạn {goi, ma, ngay}
- * GET  ?action=lich5                        → giá + khoảng ngày + giờ bắt đầu chọn được + các khoảng giờ đã bận
- * GET  ?action=status&id=<mã đăng ký>       → PENDING / PAID / PAID_HOLD / CANCELLED (+ link Zalo khi đã CK)
- * POST {action:'dangky', goi:'AI5', loai:'CN'|'DN', soNguoi, buoi:[5 × {ngay, gio}], …} → ghi tab "Đăng ký", trả {id, memo, fee, buoi}
+ * GET  ?action=lich5                        → giá + khung lớp ghép còn nhận (cá nhân) + khoảng ngày, giờ, lịch bận (doanh nghiệp)
+ * GET  ?action=status&id=<mã đăng ký>       → PENDING / PAID / PAID_HOLD / CANCELLED (đã CK: + mã lớp, lịch, link Zalo)
+ * POST {action:'dangky', goi:'AI5', loai:'CN', khung:[{thu:0–6, gio}], …} hoặc
+ *      {…, loai:'DN', soNguoi, buoi:[5 × {ngay, gio}], …} → ghi tab "Đăng ký", trả {id, memo, fee, buoi, gio, duKien}
  * POST {action:'paid', id}                  → khách báo đã CK → "Khách báo đã CK – chờ đối soát" + email BOSS
  * ===================================================================================================== */
 const DK = {
   TAB: 'Đăng ký', ZALO_TAB: 'Nhóm Zalo', NHATKY_TAB: 'Nhật ký',
   GIO: '21:00', GIO_HET: '22:30',                    // giờ của các gói cũ
-  AI5: { ten: 'Khoá AI Agent 5 buổi', PHUT: 120, SO_BUOI: 5, GIO: ['14:00', '20:00'],   // giờ bắt đầu của các khung trong ngày
+  AI5: { ten: 'Khoá AI Agent 5 buổi', PHUT: 120, SO_BUOI: 5, GIO: ['14:00', '20:00'],   // khung giờ của lớp cá nhân
+         GIO_DN: ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'],   // giờ bắt đầu doanh nghiệp chọn được
+         LOP_TOI_DA: 10, THU_TRONG_TUAN: 3,          // lớp ghép tối đa 10 người; đăng ký Thứ Hai đến Thứ Tư (3) thì học trong tuần, sau đó sang tuần sau
          LOAI: { CN: { ten: 'Cá nhân', gia: 3500000, nguoi: 1 }, DN: { ten: 'Doanh nghiệp', gia: 7300000, nguoi: 5 } },
-         MOI_NGAY: 2 },                              // tối đa hai lượt mỗi ngày, mỗi khung giờ một lượt
+         MOI_NGAY: 2 },                              // tối đa hai buổi dạy mỗi ngày, không trùng giờ
   BAN_TAB: 'Ngày bận',
   BANK: { account: '0974393727', name: 'TON BINH TINH', label: 'MB Bank' },
   GIA: { BB: { tc: 2000000, ud: 1600000, ten: 'Basic Begin', max: 10 },
@@ -163,7 +172,8 @@ const DK = {
   COT: ['Thời điểm (VN)', 'Mã đăng ký', 'Họ tên', 'SĐT', 'Email', 'Tên DN', 'Cần hoá đơn', 'MST', 'Địa chỉ DN',
         'Gói', 'Gói gợi ý (test)', 'Mã test', 'Lớp', 'Buổi 1', 'Buổi 2', 'Buổi 3', 'Buổi 4', 'Học phí (đ)', 'Loại giá',
         'Nội dung CK', 'Trạng thái TT', 'Email đã gửi', 'Đã nhắc tháng sau', 'Gia hạn từ', 'Ghi chú đối soát', 'Ghi chú',
-        'Buổi 5', 'Số người', 'Giờ học'],                       // cột mới luôn thêm vào CUỐI để dòng cũ không lệch
+        'Buổi 5', 'Số người', 'Giờ học', 'Khung trống', 'Trình độ'],                       // cột mới luôn thêm vào CUỐI để dòng cũ không lệch
+  ZALO_COT: ['Lớp', 'Link nhóm Zalo (https://zalo.me/g/...)', 'Học viên', 'Gửi link cho khách'],
   NK_COT: ['Thời điểm (VN)', 'Hành động', 'Mã đăng ký', 'Tác nhân', 'Chi tiết']
 };
 const DC = {}; DK.COT.forEach((h, i) => DC[h] = i);
@@ -185,8 +195,8 @@ function caiDatDangKy_(ss) {
   let z = ss.getSheetByName(DK.ZALO_TAB);
   if (!z) {
     z = ss.insertSheet(DK.ZALO_TAB);
-    z.getRange(1, 1, 9, 2).setValues([['Lớp', 'Link nhóm Zalo (https://zalo.me/g/...)']].concat(DK.LOP.map(l => [l.ma, ''])).concat([['AI5', ''], ['Mặc định', '']]));
-    z.getRange(1, 1, 1, 2).setFontWeight('bold');
+    z.getRange(1, 1, 2, 4).setValues([DK.ZALO_COT, ['Mặc định', '', '', '']]);
+    z.getRange(1, 1, 1, 4).setFontWeight('bold');
   }
   let nk = ss.getSheetByName(DK.NHATKY_TAB);
   if (!nk) { nk = ss.insertSheet(DK.NHATKY_TAB); nk.appendRow(DK.NK_COT); nk.getRange(1, 1, 1, DK.NK_COT.length).setFontWeight('bold'); }
@@ -270,7 +280,6 @@ const gioHoc_ = row => {
   const g = String(row[DC['Giờ học']]).split(',').map(phut_);
   return buoi_(row).map((d, i) => { const p = g[i] != null ? g[i] : g[0] != null ? g[0] : phut_(DK.AI5.GIO[DK.AI5.GIO.length - 1]); return [hhmm_(p), hhmm_(p + DK.AI5.PHUT)]; });
 };
-const gioChon_ = () => DK.AI5.GIO.slice();
 const tenGoi_ = row => laAI5_(row) ? DK.AI5.ten : row[DC['Gói']] + ' · ' + DK.GIA[row[DC['Gói']]].ten;
 
 /* Số học viên ĐÃ CK của một lớp ở từng ngày học */
@@ -280,18 +289,88 @@ function daCo_(rows, lop) {
   return n;
 }
 /* Lịch bận {ngày: [[phút bắt đầu, phút hết, nặng]…]}. Khoảng giờ có tổng nặng ≥ MOI_NGAY là kín.
-   Đăng ký 5 buổi đã CK tính một lượt cho cả ngày và khoá hẳn khung giờ của nó; lớp gói cũ khoá trọn ngày; tab "Ngày bận" khoá theo giờ ghi trong đó */
-function lichBan_(rows) {
-  const ban = {}, them = (d, a, z, nang) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) (ban[d] = ban[d] || []).push([a, z, nang]); };
+   Mỗi buổi dạy (một lớp ghép nhiều người chỉ tính một) nặng 1 cho cả ngày và khoá hẳn khung giờ của nó; lớp gói cũ khoá trọn ngày */
+const them_ = (ban, d, a, z, nang) => { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) (ban[d] = ban[d] || []).push([a, z, nang]); };
+function lichDay_(rows) {
+  const ban = {}, co = {};
   rows.forEach(r => { if (r[DC['Trạng thái TT']] !== 'Đã CK') return;
-    if (!laAI5_(r)) return buoi_(r).forEach(d => them(d, 0, 1440, DK.AI5.MOI_NGAY));
-    const g = gioHoc_(r);
-    buoi_(r).forEach((d, i) => { const a = phut_(g[i][0]); them(d, 0, 1440, 1); them(d, a, a + DK.AI5.PHUT, DK.AI5.MOI_NGAY - 1); }); });
-  const b = so_().getSheetByName(DK.BAN_TAB), m = b ? b.getLastRow() - 1 : 0;
-  if (m > 0) b.getRange(2, 1, m, 3).getDisplayValues().forEach(x => { const a = phut_(x[1]), z = phut_(x[2]); them(ngayKey_(x[0]), a == null ? 0 : a, z == null ? 1440 : z, DK.AI5.MOI_NGAY); });
+    if (!laAI5_(r)) return buoi_(r).forEach(d => them_(ban, d, 0, 1440, DK.AI5.MOI_NGAY));
+    const g = gioHoc_(r), lop = laGhep_(r) ? r[DC['Lớp']] : '';
+    buoi_(r).forEach((d, i) => { const a = phut_(g[i][0]), k = lop + d + a; if (lop && co[k]) return; co[k] = 1;
+      them_(ban, d, 0, 1440, 1); them_(ban, d, a, a + DK.AI5.PHUT, DK.AI5.MOI_NGAY - 1); }); });
+  return ban;
+}
+/* Tab "Ngày bận": giảng viên không dạy được, theo giờ ghi trong đó (trống = cả ngày) */
+function lichNghi_() {
+  const ban = {}, b = so_().getSheetByName(DK.BAN_TAB), m = b ? b.getLastRow() - 1 : 0;
+  if (m > 0) b.getRange(2, 1, m, 3).getDisplayValues().forEach(x => { const a = phut_(x[1]), z = phut_(x[2]); them_(ban, ngayKey_(x[0]), a == null ? 0 : a, z == null ? 1440 : z, DK.AI5.MOI_NGAY); });
+  return ban;
+}
+function lichBan_(rows) {
+  const ban = lichDay_(rows), nghi = lichNghi_();
+  Object.keys(nghi).forEach(d => ban[d] = (ban[d] || []).concat(nghi[d]));
   return ban;
 }
 const biBan_ = (ban, d, gio) => { const a = phut_(gio), z = a + DK.AI5.PHUT; return (ban[d] || []).filter(k => k[0] < z && k[1] > a).reduce((t, k) => t + k[2], 0) >= DK.AI5.MOI_NGAY; };
+
+/* ---------- Xếp lớp ghép cho cá nhân (chốt 25/12/2026) ----------
+ * 1. Vào lớp cùng trình độ, trùng khung học viên trống, chưa học buổi 1, còn chỗ. Nhiều lớp thì ưu tiên lớp có người làm test
+ *    cùng ngày, rồi cùng tuần, rồi lớp học sớm hơn. Ai chưa làm test thì tính theo ngày đăng ký.
+ * 2. Không có thì mở lớp mới ở khung trống sớm nhất: đăng ký Thứ Hai đến Thứ Tư học trong tuần nếu khung chưa qua, còn lại tuần sau.
+ * 3. Không còn khung nào → trả null, BOSS xếp tay. */
+const laGhep_ = r => laAI5_(r) && !!r[DC['Khung trống']];
+const MA_LOP = /^(CN|DN)-\d{6,}-\d{8}$/;
+const chuKhung_ = k => (k.thu ? 'T' + (k.thu + 1) : 'CN') + ' ' + k.gio;                      // {thu:2, gio:'20:00'} → "T3 20:00"
+const docKhung_ = s => String(s || '').split(',').map(x => x.trim().match(/^(T([2-7])|CN) (\d{2}:\d{2})$/)).filter(Boolean).map(m => ({ thu: m[2] ? +m[2] - 1 : 0, gio: m[3] }));
+const thuHai_ = d => congNgay_(d, -((thuCua_(d) + 6) % 7));
+const trinhDo_ = t => { const g = t && !t.hetHan ? t.goi : ''; return TRINH_DO.indexOf(g) >= 0 ? g : ({ P2P: TRINH_DO[1], '2M': TRINH_DO[2] })[g] || TRINH_DO[0]; };
+const batDau_ = (d, gio) => tsVN_(d + ' ' + gio);
+/* Ngày làm test (lấy từ mã T + yyMMdd…), không có thì ngày đăng ký */
+const ngayTest_ = r => { const m = String(r[DC['Mã test']]).match(/^T(\d{2})(\d{2})(\d{2})/); return m ? '20' + m[1] + '-' + m[2] + '-' + m[3] : ngayKey_(r[0]); };
+function cacLop_(rows) {
+  const o = {};
+  rows.forEach(r => { const ma = r[DC['Lớp']]; if (!laGhep_(r) || r[DC['Trạng thái TT']] !== 'Đã CK' || !MA_LOP.test(ma) || !buoi_(r)[0]) return;
+    const l = o[ma] = o[ma] || { ma: ma, trinhDo: r[DC['Trình độ']], buoi: buoi_(r), gio: gioHoc_(r).map(x => x[0]), hv: [] }; l.hv.push(r); });
+  return Object.keys(o).map(k => { const l = o[k], n = {}, ks = l.buoi.map((d, i) => thuCua_(d) + ' ' + l.gio[i]);   // khung cố định = khung gặp nhiều nhất, để một buổi bị dời không làm sai
+    ks.forEach(x => n[x] = (n[x] || 0) + 1); const x = ks.sort((a, b) => n[b] - n[a])[0].split(' '); l.khung = { thu: +x[0], gio: x[1] }; return l; });
+}
+/* 5 buổi của lớp mới ở một khung: mỗi tuần một buổi, tuần giảng viên nghỉ thì lùi sang tuần kế. Vướng lớp khác → null */
+function lichMoi_(k, day, nghi) {
+  const hn = homNay_(), trongTuan = (thuCua_(hn) + 6) % 7 < DK.AI5.THU_TRONG_TUAN, b = [];
+  let d = congNgay_(thuHai_(hn), (k.thu + 6) % 7);
+  if (!trongTuan || batDau_(d, k.gio) <= Date.now()) d = congNgay_(d, 7);
+  for (let i = 0; b.length < DK.AI5.SO_BUOI && i < 12; i++, d = congNgay_(d, 7)) {
+    if (biBan_(nghi, d, k.gio)) continue;
+    if (biBan_(day, d, k.gio)) return null;
+    b.push(d);
+  }
+  return b.length === DK.AI5.SO_BUOI ? b : null;
+}
+const conNhan_ = l => l.hv.length < DK.AI5.LOP_TOI_DA && batDau_(l.buoi[0], l.gio[0]) > Date.now();
+function xepLop_(khung, trinhDo, ngayTest, rows) {
+  const trung = l => khung.some(k => k.thu === l.khung.thu && k.gio === l.khung.gio);
+  const diem = l => l.hv.some(r => ngayTest_(r) === ngayTest) ? 0 : l.hv.some(r => thuHai_(ngayTest_(r)) === thuHai_(ngayTest)) ? 1 : 2;
+  const co = cacLop_(rows).filter(l => l.trinhDo === trinhDo && conNhan_(l) && trung(l))
+    .map(l => ({ l: l, k: diem(l) + l.buoi[0] + l.gio[0] + l.ma })).sort((a, b) => a.k < b.k ? -1 : 1)[0];
+  if (co) return { ma: co.l.ma, buoi: co.l.buoi, gio: co.l.gio };
+  const day = lichDay_(rows), nghi = lichNghi_();
+  const moi = khung.map(k => ({ b: lichMoi_(k, day, nghi), gio: k.gio })).filter(x => x.b).sort((a, b) => a.b[0] + a.gio < b.b[0] + b.gio ? -1 : 1)[0];
+  return moi ? { ma: '', buoi: moi.b, gio: moi.b.map(() => moi.gio) } : null;
+}
+/* 14 khung trong tuần cho trang đăng ký: mở được lớp mới không, đang có lớp trình độ nào còn nhận */
+function khungTuan_(rows) {
+  const day = lichDay_(rows), nghi = lichNghi_(), lop = cacLop_(rows).filter(conNhan_), o = [];
+  [1, 2, 3, 4, 5, 6, 0].forEach(thu => DK.AI5.GIO.forEach(gio => o.push({ thu: thu, gio: gio, moi: !!lichMoi_({ thu: thu, gio: gio }, day, nghi),
+    lop: lop.filter(l => l.khung.thu === thu && l.khung.gio === gio).map(l => l.trinhDo) })));
+  return o;
+}
+/* Mã lớp = loại - tháng năm mở lớp + số thứ tự trong tháng - ngày buổi 1, vd CN-122601-29122026 */
+function maLop_(loai, buoi1, rows) {
+  const dau = loai + '-' + Utilities.formatDate(new Date(), TZ, 'MMyy');
+  const so = rows.reduce((m, r) => { const x = String(r[DC['Lớp']]); return MA_LOP.test(x) && x.indexOf(dau) === 0 ? Math.max(m, +x.slice(dau.length).split('-')[0]) : m; }, 0) + 1;
+  return dau + ('0' + so).slice(-Math.max(2, String(so).length)) + '-' + buoi1.split('-').reverse().join('');
+}
+
 /* Cùng ngày tháng sau; tháng sau ngắn hơn thì lấy ngày cuối tháng (31/01 → 28/02) */
 function congThang_(s) {
   const y = +s.slice(0, 4), m = +s.slice(5, 7), cuoi = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
@@ -304,7 +383,7 @@ function kiemBuoi_(ds, ban) {
   const b = (Array.isArray(ds) ? ds : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.ngay) && !isNaN(Date.parse(x.ngay + 'T00:00:00Z')) && congNgay_(x.ngay, 0) === x.ngay)
     .map(x => ({ ngay: x.ngay, gio: String(x.gio) })).sort((x, y) => x.ngay < y.ngay ? -1 : 1);
   if (b.length !== DK.AI5.SO_BUOI || b.some((x, i) => i && x.ngay === b[i - 1].ngay)) return { loi: 'Cần chọn đủ 5 ngày học khác nhau' };
-  if (b.some(x => gioChon_().indexOf(x.gio) < 0)) return { loi: 'Giờ học không hợp lệ, vui lòng chọn lại' };
+  if (b.some(x => DK.AI5.GIO_DN.indexOf(x.gio) < 0)) return { loi: 'Giờ học không hợp lệ, vui lòng chọn lại' };
   const d = b.map(x => x.ngay);
   if (d[0] < tuNgay_() || d[0] > denNgay_()) return { loi: 'Buổi đầu phải từ ngày mai đến ' + ngayVN_(denNgay_()) };
   if (d[4] > congThang_(d[0])) return { loi: 'Năm buổi phải nằm trong một tháng kể từ buổi đầu' };
@@ -339,8 +418,8 @@ function dangKyGet_(p) {
     return { ok: true, goi: t.goi, ma: t.ma, ngay: t.ngay };
   }
   if (p.action === 'lich5') {
-    const L = DK.AI5.LOAI, ban = lichBan_(dongDK_().rows), tu = tuNgay_(), den = denNgay_(), cuoi = congThang_(den);
-    return { ok: true, gia: { CN: L.CN.gia, DN: L.DN.gia }, gio: gioChon_(), phut: DK.AI5.PHUT, moiNgay: DK.AI5.MOI_NGAY, tu: tu, den: den, cuoi: cuoi,
+    const L = DK.AI5.LOAI, rows = dongDK_().rows, ban = lichBan_(rows), tu = tuNgay_(), den = denNgay_(), cuoi = congThang_(den);
+    return { ok: true, gia: { CN: L.CN.gia, DN: L.DN.gia }, gio: DK.AI5.GIO_DN, khung: khungTuan_(rows), lopToiDa: DK.AI5.LOP_TOI_DA, phut: DK.AI5.PHUT, moiNgay: DK.AI5.MOI_NGAY, tu: tu, den: den, cuoi: cuoi,
              ban: Object.keys(ban).filter(d => d >= tu && d <= cuoi).sort().reduce((o, d) => { o[d] = ban[d]; return o; }, {}) };
   }
   if (p.action === 'lich' || p.action === 'tiep') return { ok: false, error: GOI_CU_DUNG };
@@ -367,7 +446,8 @@ function trangThai_(id) {
     if (Date.now() - (+P.getProperty('SEPAY_SYNC_AT') || 0) > 30e3) { P.setProperty('SEPAY_SYNC_AT', String(Date.now())); syncSePay(3000); f = timDK_(id); }
   }
   const out = { ok: true, status: tinhTrang_(f.row) };
-  if (out.status === 'PAID') { const z = linkZalo_(laAI5_(f.row) ? 'AI5' : f.row[DC['Lớp']]); if (z) out.zalo = z; }
+  if (out.status === 'PAID') { const z = linkZalo_(f.row[DC['Lớp']]); if (z) out.zalo = z;
+    if (laAI5_(f.row)) { out.lop = f.row[DC['Lớp']]; out.buoi = buoi_(f.row); out.gio = gioHoc_(f.row).map(x => x[0]); } }
   return out;
 }
 
@@ -393,17 +473,29 @@ function dangKyPost_(d) {
   let test = d.maTest ? timTest_(d.maTest) : null;                          // bài test không bắt buộc: có thì ghi kèm cho giảng viên
   if (!test || test.hetHan) test = timTest_(sdt);
   if (!test || test.hetHan) test = { goi: '', ma: '' };
+  const ghep = d.loai === 'CN', khung = [];
+  if (ghep) {
+    (Array.isArray(d.khung) ? d.khung : []).forEach(k => { const x = k && { thu: Number(k.thu), gio: String(k.gio) };
+      if (x && x.thu >= 0 && x.thu <= 6 && x.thu % 1 === 0 && DK.AI5.GIO.indexOf(x.gio) >= 0 && !khung.some(y => y.thu === x.thu && y.gio === x.gio)) khung.push(x); });
+    khung.sort((a, b) => (a.thu + 6) % 7 - (b.thu + 6) % 7 || (a.gio < b.gio ? -1 : 1));
+    if (!khung.length) return { ok: false, error: 'Chọn ít nhất một khung giờ bạn trống trong tuần. Không thấy chỗ chọn thì tải lại trang.' };
+  }
+  const chuKhung = khung.map(chuKhung_).join(', '), trinhDo = trinhDo_(test);
 
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const t = dongDK_(), k = kiemBuoi_(d.buoi, lichBan_(t.rows)), chon = Array.isArray(d.buoi) ? d.buoi.map(x => x && x.ngay + ' ' + x.gio).sort().join() : '';
-    const lichCua = r => { const g = gioHoc_(r); return buoi_(r).map((x, i) => x + ' ' + g[i][0]).sort().join(); };
+    const t = dongDK_(), k = ghep ? { buoi: ['', '', '', '', ''], gio: [] } : kiemBuoi_(d.buoi, lichBan_(t.rows));
+    const chon = ghep ? chuKhung : Array.isArray(d.buoi) ? d.buoi.map(x => x && x.ngay + ' ' + x.gio).sort().join() : '';
+    const lichCua = r => { if (laGhep_(r)) return r[DC['Khung trống']]; const g = gioHoc_(r); return buoi_(r).map((x, i) => x + ' ' + g[i][0]).sort().join(); };
+    const xep = ghep ? xepLop_(khung, trinhDo, test.ma ? ngayTest_(DK.COT.map((c, i) => i === DC['Mã test'] ? test.ma : '')) : homNay_(), t.rows) : null;
+    const duKien = xep ? { buoi: xep.buoi, gio: xep.gio, trinhDo: trinhDo } : undefined;
     const cung = t.rows.filter(r => laAI5_(r) && sdtKey_(r[DC['SĐT']]) === sdt && r[DC['Loại giá']] === L.ten && lichCua(r) === chon);
-    const daTra = cung.filter(r => r[DC['Trạng thái TT']] === 'Đã CK')[0];
-    if (daTra) return { ok: false, error: 'Số ' + sdt + ' đã đăng ký và thanh toán đúng 5 buổi này (mã ' + daTra[DC['Mã đăng ký']] + ').' };
+    const daTra = cung.filter(r => r[DC['Trạng thái TT']] === 'Đã CK' && (!ghep || !buoi_(r)[4] || buoi_(r)[4] >= homNay_()))[0];
+    if (daTra) return { ok: false, error: 'Số ' + sdt + ' đã đăng ký và thanh toán ' + (ghep ? 'khoá này' : 'đúng 5 buổi này') + ' (mã ' + daTra[DC['Mã đăng ký']] + ').' };
     if (k.loi) return { ok: false, error: k.loi, kin: k.kin };
+    if (ghep && !xep) return { ok: false, error: 'Các khung bạn chọn đang kín. Chọn thêm khung khác, hoặc gọi ' + DK.HOTLINE + ' để SPAI xếp giúp.', khungKin: true };
     const cho = cung.filter(r => r[DC['Trạng thái TT']] === DK.STATUS[0] && +r[DC['Số người']] === soNguoi && r[DC['Email']] === email && Date.now() - tsVN_(r[0]) < DK.HOLD_GIO * 3600e3).pop();
-    if (cho) return { ok: true, cu: true, id: cho[DC['Mã đăng ký']], memo: cho[DC['Nội dung CK']], fee: soTien_(cho[DC['Học phí (đ)']]), goi: 'AI5', loai: d.loai, soNguoi: soNguoi, buoi: k.buoi, gio: k.gio, at: tsVN_(cho[0]) };
+    if (cho) return { ok: true, cu: true, id: cho[DC['Mã đăng ký']], memo: cho[DC['Nội dung CK']], fee: soTien_(cho[DC['Học phí (đ)']]), goi: 'AI5', loai: d.loai, soNguoi: soNguoi, buoi: ghep ? [] : k.buoi, gio: k.gio, duKien: duKien, at: tsVN_(cho[0]) };
     const duoi = ('000' + Math.floor(Math.random() * 1e4)).slice(-4);
     const id = 'SP' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss') + '-' + duoi;
     const memo = 'SPAI5' + (d.loai === 'DN' ? 'D' : 'C') + duoi + '_' + sdt;   // đuôi ngẫu nhiên: một SĐT đăng ký nhiều lần không trùng nội dung CK
@@ -411,13 +503,13 @@ function dangKyPost_(d) {
     const dat = (c, v) => row[DC[c]] = v;
     dat('Thời điểm (VN)', bayGio_()); dat('Mã đăng ký', id); dat('Họ tên', ten); dat('SĐT', sdt); dat('Email', email);
     dat('Tên DN', chu_(d.tenDN, 150)); dat('Cần hoá đơn', hd ? 'Có' : ''); dat('MST', hd ? mst : ''); dat('Địa chỉ DN', hd ? chu_(d.diaChi, 200) : '');
-    dat('Gói', 'AI5'); dat('Gói gợi ý (test)', test.goi); dat('Mã test', test.ma); dat('Lớp', 'AI5-' + d.loai);
+    dat('Gói', 'AI5'); dat('Gói gợi ý (test)', test.goi); dat('Mã test', test.ma); dat('Khung trống', chuKhung);
     k.buoi.forEach((x, i) => dat('Buổi ' + (i + 1), x));
     dat('Học phí (đ)', String(L.gia)); dat('Loại giá', L.ten); dat('Nội dung CK', memo); dat('Trạng thái TT', DK.STATUS[0]); dat('Số người', String(soNguoi)); dat('Giờ học', k.gio.join(', '));
     const moi = t.sh.getLastRow() + 1, vung = t.sh.getRange(moi, 1, 1, DK.COT.length);
     vung.setNumberFormat('@'); vung.setValues([row]);                       // đặt định dạng chữ rồi mới ghi → giữ số 0 SĐT, ngày dạng yyyy-MM-dd
-    nhatKy_('Đăng ký mới', id, 'Khách (web)', L.ten + ' · ' + soNguoi + ' người · ' + k.buoi.map((x, i) => x + ' ' + k.gio[i]).join(', ') + ' · ' + tien_(L.gia));
-    return { ok: true, id: id, memo: memo, fee: L.gia, goi: 'AI5', loai: d.loai, soNguoi: soNguoi, buoi: k.buoi, gio: k.gio, at: Date.now() };
+    nhatKy_('Đăng ký mới', id, 'Khách (web)', L.ten + ' · ' + soNguoi + ' người · ' + (ghep ? 'khung ' + chuKhung : k.buoi.map((x, i) => x + ' ' + k.gio[i]).join(', ')) + ' · ' + tien_(L.gia));
+    return { ok: true, id: id, memo: memo, fee: L.gia, goi: 'AI5', loai: d.loai, soNguoi: soNguoi, buoi: ghep ? [] : k.buoi, gio: k.gio, duKien: duKien, at: Date.now() };
   } finally { lock.releaseLock(); }
 }
 function khachBaoCK_(id) {
@@ -425,7 +517,7 @@ function khachBaoCK_(id) {
   if (f.row[DC['Trạng thái TT']] === DK.STATUS[0]) {
     f.sh.getRange(f.r, DC['Trạng thái TT'] + 1).setValue(DK.STATUS[1]);
     nhatKy_('Khách báo đã CK', id, 'Khách (web)', '');
-    baoBoss_('Khách báo đã chuyển khoản – ' + f.row[DC['Họ tên']], 'Mã ' + id + ' · lớp ' + f.row[DC['Lớp']] + ' · ' + tien_(soTien_(f.row[DC['Học phí (đ)']])) +
+    baoBoss_('Khách báo đã chuyển khoản – ' + f.row[DC['Họ tên']], 'Mã ' + id + ' · ' + (laGhep_(f.row) ? 'khung ' + f.row[DC['Khung trống']] : laAI5_(f.row) ? DK.AI5.LOAI.DN.ten : 'lớp ' + f.row[DC['Lớp']]) + ' · ' + tien_(soTien_(f.row[DC['Học phí (đ)']])) +
       ' · nội dung ' + f.row[DC['Nội dung CK']] + '.\nSePay sẽ tự đối soát trong vài phút; nếu tiền đã về mà chưa tự chốt, chọn "Đã CK" trong tab Đăng ký.');
   }
   return trangThai_(id);
@@ -438,6 +530,7 @@ function syncSePay(choMs) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(typeof choMs === 'number' ? choMs : 30000)) return { ok: false, error: 'BUSY' };
   try {
+    nangZalo_();
     const tu = +P.getProperty('SEPAY_LAST_ID') || 0;
     const url = 'https://my.sepay.vn/userapi/transactions/list?account_number=' + DK.BANK.account + '&limit=200' +
       (tu ? '&since_id=' + (tu + 1) : '&transaction_date_min=' + encodeURIComponent(Utilities.formatDate(new Date(Date.now() - 3 * 864e5), TZ, 'yyyy-MM-dd HH:mm:ss')));
@@ -487,12 +580,13 @@ function syncSePay(choMs) {
 
 /* ---------- xác nhận + email ---------- */
 function xacNhan_(sh, r) {
-  const row = sh.getRange(r, 1, 1, DK.COT.length).getDisplayValues()[0], id = row[DC['Mã đăng ký']];
+  let row = sh.getRange(r, 1, 1, DK.COT.length).getDisplayValues()[0]; const id = row[DC['Mã đăng ký']];
   if (row[DC['Email đã gửi']] === 'Đã gửi') return;
+  if (laGhep_(row)) { row = vaoLop_(sh, r, row); if (!row) return; }
   const t = dongDK_(), ai5 = laAI5_(row), max = ai5 ? DK.AI5.MOI_NGAY : DK.GIA[row[DC['Gói']]].max;
   const n = ai5 ? {} : daCo_(t.rows, row[DC['Lớp']]);
   const ban = ai5 ? lichBan_(t.rows.filter(x => x[DC['Mã đăng ký']] !== id)) : {}, g = gioHoc_(row);
-  const vuot = buoi_(row).filter((x, i) => ai5 ? biBan_(ban, x, g[i][0]) : (n[x] || 0) > max);
+  const vuot = laGhep_(row) ? [] : buoi_(row).filter((x, i) => ai5 ? biBan_(ban, x, g[i][0]) : (n[x] || 0) > max);
   if (vuot.length) {                                                         // không giữ chỗ → hai người cùng CK có thể vượt sĩ số
     sh.getRange(r, DC['Email đã gửi'] + 1).setValue(ai5 ? 'Chưa gửi – ngày đã kín: ' + vuot.join(', ') : 'Chưa gửi – vượt ' + max + ' học viên: ' + vuot.join(', '));
     nhatKy_('Vượt sĩ số – giữ email', id, 'Hệ thống', vuot.join(', '));
@@ -500,18 +594,50 @@ function xacNhan_(sh, r) {
       'lớp ' + row[DC['Lớp']] + ' ngày ' + vuot.join(', ') + ' vượt ' + max + ' học viên') + '. Email xác nhận CHƯA gửi. Đổi ngày cho khách (sửa các cột Buổi, Giờ học) rồi xoá ô "Email đã gửi" và chọn lại "Đã CK", hoặc hoàn tiền.');
     return;
   }
+  if (ai5 && !MA_LOP.test(row[DC['Lớp']])) {
+    row[DC['Lớp']] = maLop_(row[DC['Loại giá']] === DK.AI5.LOAI.DN.ten ? 'DN' : 'CN', buoi_(row).slice().sort()[0], t.rows);
+    sh.getRange(r, DC['Lớp'] + 1).setValue(row[DC['Lớp']]);
+  }
+  if (ai5) themLopZalo_(row);
   let kq;
   try { guiXacNhan_(row); kq = 'Đã gửi'; } catch (x) { kq = 'Lỗi: ' + x.message; }
   sh.getRange(r, DC['Email đã gửi'] + 1).setValue(kq);
   nhatKy_(kq === 'Đã gửi' ? 'Gửi email xác nhận' : 'Lỗi gửi email xác nhận', id, 'Hệ thống', row[DC['Email']]);
 }
-/* Khoá 5 buổi: mỗi đăng ký một phòng riêng theo mã đăng ký */
-function phong_(row, d) { return DK.JITSI + (laAI5_(row) ? 'AI5-' + row[DC['Mã đăng ký']].replace('-', '') : row[DC['Lớp']].replace('-', '')) + '-' + d.replace(/-/g, ''); }
+/* Xếp học viên lớp ghép đã CK vào lớp, ghi Lớp, Buổi 1–5, Giờ học, Trình độ. BOSS xếp tay: gõ mã lớp đang có vào ô "Lớp" rồi chọn lại "Đã CK" */
+function vaoLop_(sh, r, row) {
+  const id = row[DC['Mã đăng ký']], rows = dongDK_().rows.filter(x => x[DC['Mã đăng ký']] !== id), dat = (c, v) => { row[DC[c]] = v; sh.getRange(r, DC[c] + 1).setNumberFormat('@').setValue(v); };
+  if (MA_LOP.test(row[DC['Lớp']]) && buoi_(row)[0]) return row;              // đã xếp từ trước
+  const tay = cacLop_(rows).filter(l => l.ma === row[DC['Lớp']].trim())[0];
+  const test = timTest_(row[DC['SĐT']]);                                     // làm test sau khi đăng ký vẫn được tính
+  if (test && !test.hetHan) { dat('Gói gợi ý (test)', test.goi); dat('Mã test', test.ma); }
+  const trinhDo = tay ? tay.trinhDo : trinhDo_({ goi: row[DC['Gói gợi ý (test)']] });
+  const x = tay || xepLop_(docKhung_(row[DC['Khung trống']]), trinhDo, ngayTest_(row), rows);
+  if (!x) {
+    sh.getRange(r, DC['Email đã gửi'] + 1).setValue('Chưa gửi – chưa xếp được lớp');
+    nhatKy_('Chưa xếp được lớp – giữ email', id, 'Hệ thống', trinhDo + ' · ' + row[DC['Khung trống']]);
+    baoBoss_('Chưa xếp được lớp – ' + row[DC['Họ tên']], 'Mã ' + id + ' · ' + row[DC['SĐT']] + ' đã CK, trình độ ' + trinhDo + ', trống ' + row[DC['Khung trống']] +
+      '. Các khung này đang kín. Email xác nhận CHƯA gửi.\nXếp tay: sửa ô "Khung trống" (vd T3 20:00, T7 14:00) hoặc gõ mã một lớp đang có vào ô "Lớp", rồi chọn lại "Đã CK". Hoặc hoàn tiền.');
+    return null;
+  }
+  dat('Lớp', x.ma || maLop_('CN', x.buoi[0], rows)); dat('Trình độ', trinhDo);
+  x.buoi.forEach((d, i) => dat('Buổi ' + (i + 1), d)); dat('Giờ học', x.gio.join(', '));
+  nhatKy_(x.ma ? 'Xếp vào lớp đang có' : 'Mở lớp mới', id, tay ? 'Sheet (tay)' : 'Hệ thống', row[DC['Lớp']] + ' · ' + trinhDo + ' · ' + x.buoi[0] + ' ' + x.gio[0]);
+  return row;
+}
+/* Lớp có mã: cả lớp chung một phòng, tên phòng có đuôi băm nên người ngoài không đoán được. Đăng ký chưa có mã lớp: phòng theo mã đăng ký */
+function phong_(row, d) {
+  const lop = row[DC['Lớp']];
+  if (!laAI5_(row)) return DK.JITSI + lop.replace('-', '') + '-' + d.replace(/-/g, '');
+  const duoi = MA_LOP.test(lop) ? lop.slice(0, 2) + Utilities.computeHmacSha256Signature(lop, PropertiesService.getScriptProperties().getProperty('SHEET_ID')).slice(0, 6).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('')
+    : row[DC['Mã đăng ký']].replace('-', '');
+  return DK.JITSI + 'AI5-' + duoi + '-' + d.replace(/-/g, '');
+}
 const LAB_LINK = 'https://ai-lab.acgentic.com', TEST_LINK = 'https://ai-practical.acgentic.com/phan-lop/';
 function guiXacNhan_(row, doi) {                                            // doi = true: email báo đổi lịch, cùng bảng lịch và tệp .ics mới
-  const ai5 = laAI5_(row), lop = row[DC['Lớp']], b = buoi_(row), g = gioHoc_(row), id = row[DC['Mã đăng ký']], z = linkZalo_(ai5 ? 'AI5' : lop);
+  const ai5 = laAI5_(row), lop = row[DC['Lớp']], b = buoi_(row), g = gioHoc_(row), id = row[DC['Mã đăng ký']], z = linkZalo_(lop);
   const ds = b.map((d, i) => `<tr><td style="padding:4px 10px 4px 0"><b>Buổi ${i + 1}</b></td><td>${ngayVN_(d)} · ${g[i][0]}–${g[i][1]}</td><td style="padding-left:10px"><a href="${phong_(row, d)}">Vào phòng học</a></td></tr>`).join('');
-  const choNao = ai5 ? `Lịch học <b>${DK.AI5.ten}</b> của bạn đã giữ (${row[DC['Loại giá']].toLowerCase()}${+row[DC['Số người']] > 1 ? ', ' + row[DC['Số người']] + ' người' : ''})`
+  const choNao = ai5 ? `Lịch học <b>${DK.AI5.ten}</b> của bạn đã giữ (${row[DC['Loại giá']].toLowerCase()}${+row[DC['Số người']] > 1 ? ', ' + row[DC['Số người']] + ' người' : ''}). Mã lớp <b>${lop}</b>${laGhep_(row) ? `, trình độ ${row[DC['Trình độ']]}, lớp ghép tối đa ${DK.AI5.LOP_TOI_DA} người, mỗi tuần một buổi` : ''}`
     : `Bạn đã có chỗ ở lớp <b>${lop}</b> — gói <b>${tenGoi_(row)}</b>`;
   const html = `<div style="font:15px/1.6 Georgia,serif;color:#111;max-width:560px">
     <p>Chào ${esc_(row[DC['Họ tên']])},</p>
@@ -520,7 +646,7 @@ function guiXacNhan_(row, doi) {                                            // d
     <table style="border-collapse:collapse">${ds}</table>
     ${ai5 ? `<p><b>Mở giáo trình:</b> vào <a href="${LAB_LINK}">${LAB_LINK.slice(8)}</a>, bấm Đăng nhập, nhập Mã đăng ký <b>${id}</b> và số điện thoại <b>${row[DC['SĐT']]}</b>.${+row[DC['Số người']] > 1 ? ' Cả nhóm dùng chung mã này.' : ''} Trước buổi 1, làm mục "Chuẩn bị" ở đầu bài Buổi 1.</p>` : ''}
     ${ai5 && !row[DC['Mã test']] ? `<p><b>Bài test 10 phút:</b> làm tại <a href="${TEST_LINK}">${TEST_LINK.slice(8)}</a> và để lại số điện thoại này, để giảng viên chuẩn bị bài đúng trình độ.</p>` : ''}
-    ${z ? `<p><b>Vào nhóm Zalo:</b> <a href="${z}">${z}</a></p>` : `<p>SPAI sẽ gửi link nhóm Zalo trước buổi 1.</p>`}
+    ${z ? `<p><b>Vào nhóm Zalo${ai5 ? ' lớp ' + lop : ''}:</b> <a href="${z}">${z}</a></p>` : `<p>SPAI sẽ gửi link nhóm Zalo${ai5 ? ' lớp <b>' + lop + '</b>' : ''} trước buổi 1.</p>`}
     <p>Tệp lịch đính kèm: mở để thêm ${b.length} buổi vào lịch điện thoại / Google Calendar.</p>
     <p style="color:#555;font-size:13px">Mã đăng ký ${id} · Nội dung CK ${esc_(row[DC['Nội dung CK']])}<br>
     ${ai5 ? 'Học phí chưa gồm VAT. ' : ''}Huỷ trước buổi 1: hoàn 100% học phí. Sau buổi 1: không hoàn, ${ai5 ? 'cần đổi ngày giờ các buổi còn lại thì gọi SPAI' : 'được chuyển sang lớp khác trong tháng'}.<br>
@@ -539,9 +665,50 @@ function ics_(row) {
     'SUMMARY:SPAI ' + ten + ' – buổi ' + (i + 1), 'LOCATION:' + phong_(row, d), 'END:VEVENT'].join('\r\n'));
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SPAI//Dao tao AI Agent//VI'].concat(ev).concat(['END:VCALENDAR']).join('\r\n');
 }
+const LINK_ZALO = /^https:\/\/zalo\.me\/\S+$/i;
+/* Lớp có người vừa đã CK: thêm hoặc cập nhật dòng ở tab "Nhóm Zalo", lớp mới thì nhắc BOSS tạo nhóm. Lỗi ở đây không được cản email xác nhận */
+function themLopZalo_(row) {
+  try {
+    const z = so_().getSheetByName(DK.ZALO_TAB), lop = row[DC['Lớp']]; if (!z) return;
+    const n = z.getLastRow() - 1, i = n > 0 ? z.getRange(2, 1, n, 1).getDisplayValues().map(x => x[0].trim()).indexOf(lop) : -1;
+    const hv = hocVien_(lop), ten = hv.map(x => x[DC['Họ tên']] + ' ' + x[DC['SĐT']]).join('; ');
+    const chu = laGhep_(row) ? row[DC['Trình độ']] + ' · ' + hv.length + '/' + DK.AI5.LOP_TOI_DA + ' người: ' + ten : row[DC['Tên DN']] + ' · ' + row[DC['Số người']] + ' người: ' + ten;
+    if (i >= 0) { z.getRange(i + 2, 3).setValue(chu); return; }
+    const v = z.getRange(z.getLastRow() + 1, 1, 1, 4);
+    v.setNumberFormat('@'); v.setValues([[lop, '', chu, '']]);
+    if (!linkZalo_(lop)) baoBoss_('Lớp mới ' + lop + ' – cần tạo nhóm Zalo', chu + '\nBuổi 1: ' + ngayVN_(buoi_(row).slice().sort()[0]) + ' · ' + gioHoc_(row)[0][0] + '.\n\n1. Tạo nhóm Zalo tên ' + lop +
+      '.\n2. Mở tab "Nhóm Zalo" trong Sheet, dán link nhóm vào cột B cùng dòng.\nCả lớp tự nhận email có link. Ai vào lớp sau thì nhận link trong email xác nhận.');
+  } catch (x) { nhatKy_('Lỗi thêm lớp vào Nhóm Zalo', row[DC['Mã đăng ký']], 'Hệ thống', x.message); }
+}
+const hocVien_ = lop => dongDK_().rows.filter(k => k[DC['Lớp']] === lop && k[DC['Trạng thái TT']] === 'Đã CK');
+/* BOSS dán link vào cột B của tab "Nhóm Zalo" → gửi link cho cả lớp, ghi kết quả ở cột D */
+function guiLinkZalo_(z, r) {
+  const x = z.getRange(r, 1, 1, 2).getDisplayValues()[0], lop = x[0].trim(), link = x[1].trim(), ghi = v => z.getRange(r, 4).setValue(v);
+  if (!lop || lop === 'Mặc định' || !link) return;
+  if (!LINK_ZALO.test(link)) return ghi('Chưa gửi: link phải có dạng https://zalo.me/g/...');
+  const hv = hocVien_(lop); if (!hv.length) return ghi('Chưa gửi: không thấy học viên đã CK của lớp này');
+  let loi = '';
+  hv.forEach(row => { try {
+    MailApp.sendEmail(row[DC['Email']], 'SPAI · Link nhóm Zalo lớp ' + lop, 'Link nhóm Zalo: ' + link, { name: DK.TEN_GUI, replyTo: DK.BOSS_EMAIL,
+      htmlBody: `<div style="font:15px/1.6 Georgia,serif;color:#111;max-width:560px"><p>Chào ${esc_(row[DC['Họ tên']])},</p><p>Mời bạn vào nhóm Zalo của lớp <b>${esc_(lop)}</b>: <a href="${esc_(link)}">${esc_(link)}</a></p>${+row[DC['Số người']] > 1 ? '<p>Bạn chuyển link này cho cả nhóm cùng học.</p>' : ''}<p style="color:#555;font-size:13px">Hỗ trợ: ${DK.HOTLINE} · ${DK.DON_VI}</p></div>` });
+  } catch (e) { loi += ' ' + row[DC['Họ tên']] + ': ' + e.message + '.'; } });
+  ghi(loi ? 'Lỗi:' + loi : 'Đã gửi ' + hv.length + ' người ' + bayGio_()); nhatKy_(loi ? 'Lỗi gửi link nhóm Zalo' : 'Gửi link nhóm Zalo', '', 'Sheet (tay)', lop + ' · ' + hv.length + ' người' + loi);
+}
+/* Chạy một lần sau khi dán mã 25/12/2026 (gọi từ syncSePay): thêm cột mới ở tab "Đăng ký" và "Nhóm Zalo", bỏ các dòng lớp gói cũ CHƯA có link ở tab "Nhóm Zalo" */
+function nangZalo_() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('ZALO_MA_MOI')) return;
+  try {
+    nangCot_(so_().getSheetByName(DK.TAB));
+    const z = so_().getSheetByName(DK.ZALO_TAB); if (!z) return;
+    z.getRange(1, 1, 1, 4).setValues([DK.ZALO_COT]).setFontWeight('bold');
+    const cu = DK.LOP.map(l => l.ma).concat('AI5');
+    for (let r = z.getLastRow(); r > 1; r--) { const x = z.getRange(r, 1, 1, 2).getDisplayValues()[0]; if (cu.indexOf(x[0].trim()) >= 0 && !x[1].trim()) z.deleteRow(r); }
+    P.setProperty('ZALO_MA_MOI', '1'); nhatKy_('Đổi tab Nhóm Zalo sang mã lớp mới', '', 'Hệ thống', '');
+  } catch (x) { nhatKy_('Lỗi đổi tab Nhóm Zalo', '', 'Hệ thống', x.message); }
+}
 function linkZalo_(lop) {
   const z = so_().getSheetByName(DK.ZALO_TAB); if (!z || z.getLastRow() < 2) return '';
-  const rows = z.getRange(2, 1, z.getLastRow() - 1, 2).getDisplayValues(), ok = l => /^https:\/\/zalo\.me\/\S+$/i.test(String(l).trim());
+  const rows = z.getRange(2, 1, z.getLastRow() - 1, 2).getDisplayValues(), ok = l => LINK_ZALO.test(String(l).trim());
   const chon = k => { const r = rows.filter(x => String(x[0]).trim().toUpperCase() === k.toUpperCase() && ok(x[1]))[0]; return r ? String(r[1]).trim() : ''; };
   return chon(lop) || chon('Mặc định');
 }
@@ -550,6 +717,7 @@ const esc_ = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
 /* ---------- Đổi lịch khi bất khả kháng ----------
  * Trong tab "Đăng ký": sửa ô Buổi 1–5 (yyyy-MM-dd hoặc dd/MM/yyyy) và ô "Giờ học" (5 giờ, cách nhau dấu phẩy), rồi gõ
  * "Đổi lịch" vào ô "Email đã gửi" → khách nhận email lịch mới + tệp .ics mới, ô tự về "Đã gửi".
+ * Lớp ghép: chỉ cần sửa dòng của MỘT học viên, lịch mới tự chép và gửi cho cả lớp.
  * Có lỗi thì không gửi email, ô ghi lý do. Nhắn hoặc gọi thêm cho khách khi sát giờ học. */
 const DOI_LICH = /^\s*đổi lịch\s*$/i;
 function doiLich_(sh, r) {
@@ -562,21 +730,33 @@ function doiLich_(sh, r) {
   else if (b.some((d, i) => b.indexOf(d) !== i)) loi = 'hai buổi trùng ngày';
   else if (gio.length !== DK.AI5.SO_BUOI || gio.some(g => phut_(g) == null)) loi = 'ô Giờ học phải có đủ ' + DK.AI5.SO_BUOI + ' giờ, ví dụ 20:00, 20:00, 14:00, 20:00, 20:00';
   else {
-    const ban = lichBan_(dongDK_().rows.filter(x => x[DC['Mã đăng ký']] !== id)), g = gioHoc_(row), nay = Date.now();
+    const ban = lichBan_(dongDK_().rows.filter(x => x[DC['Mã đăng ký']] !== id && !(laGhep_(row) && x[DC['Lớp']] === row[DC['Lớp']]))), g = gioHoc_(row), nay = Date.now();
     const trung = b.filter((d, i) => tsVN_(d + ' ' + g[i][0]) > nay && biBan_(ban, d, g[i][0]));   // buổi đã học qua thì không xét
     if (trung.length) loi = 'kín lịch ngày ' + trung.join(', ');
   }
   if (loi) { ghi('Chưa đổi lịch: ' + loi); nhatKy_('Đổi lịch không gửi được', id, 'Sheet (tay)', loi); return; }
-  let kq;
-  try { guiXacNhan_(row, true); kq = 'Đã gửi'; } catch (x) { kq = 'Lỗi: ' + x.message; }
-  ghi(kq);
-  nhatKy_(kq === 'Đã gửi' ? 'Gửi email đổi lịch' : 'Lỗi gửi email đổi lịch', id, 'Sheet (tay)', b.map((d, i) => d + ' ' + gio[i]).join(', '));
+  const t = dongDK_();
+  t.rows.forEach((x, i) => {
+    if (x[DC['Mã đăng ký']] !== id && !(laGhep_(row) && x[DC['Lớp']] === row[DC['Lớp']] && x[DC['Trạng thái TT']] === 'Đã CK')) return;
+    const o = c => sh.getRange(i + 2, DC[c] + 1); let kq;
+    b.forEach((d, j) => { x[DC['Buổi ' + (j + 1)]] = d; o('Buổi ' + (j + 1)).setNumberFormat('@').setValue(d); });
+    x[DC['Giờ học']] = gio.join(', '); o('Giờ học').setNumberFormat('@').setValue(x[DC['Giờ học']]);
+    try { guiXacNhan_(x, true); kq = 'Đã gửi'; } catch (e) { kq = 'Lỗi: ' + e.message; }
+    o('Email đã gửi').setValue(kq);
+    nhatKy_(kq === 'Đã gửi' ? 'Gửi email đổi lịch' : 'Lỗi gửi email đổi lịch', x[DC['Mã đăng ký']], 'Sheet (tay)', b.map((d, j) => d + ' ' + gio[j]).join(', '));
+  });
 }
 
 /* ---------- BOSS sửa tay trong Sheet: chọn "Đã CK" → gửi xác nhận; gõ "Đổi lịch" → gửi lịch mới (trigger onEdit cài trong caiDat) ---------- */
 function khiSuaSheet(e) {
   try {
-    const sh = e.range.getSheet(); if (sh.getName() !== DK.TAB) return;
+    const sh = e.range.getSheet();
+    if (sh.getName() === DK.ZALO_TAB) {
+      if (e.range.getColumn() <= 2 && e.range.getLastColumn() >= 2)
+        for (let r = Math.max(2, e.range.getRow()); r < e.range.getRow() + e.range.getNumRows(); r++) guiLinkZalo_(sh, r);
+      return;
+    }
+    if (sh.getName() !== DK.TAB) return;
     const cot = DC['Trạng thái TT'] + 1, cotMail = DC['Email đã gửi'] + 1;
     if (e.range.getColumn() === cotMail && e.range.getLastColumn() === cotMail)
       for (let r = Math.max(2, e.range.getRow()); r < e.range.getRow() + e.range.getNumRows(); r++)
@@ -586,7 +766,7 @@ function khiSuaSheet(e) {
       const r = e.range.getRow() + i; if (r < 2) continue;
       const v = sh.getRange(r, cot).getDisplayValue();
       nhatKy_('BOSS đổi trạng thái → ' + v, sh.getRange(r, DC['Mã đăng ký'] + 1).getDisplayValue(), 'Sheet (tay)', '');
-      if (v === 'Đã CK') xacNhan_(sh, r);
+      if (v === 'Đã CK') { const lock = LockService.getScriptLock(); lock.waitLock(20000); try { xacNhan_(sh, r); } finally { lock.releaseLock(); } }   // khoá để không xếp lớp cùng lúc với đối soát SePay
     }
   } catch (x) { nhatKy_('Lỗi khiSuaSheet', '', 'Hệ thống', x.message); }
 }

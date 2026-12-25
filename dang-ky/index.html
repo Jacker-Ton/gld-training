@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Đăng ký học — Đào tạo AI Agent SPAI</title>
-<meta name="description" content="Đăng ký khoá AI Agent 5 buổi của SPAI: chọn cá nhân hoặc doanh nghiệp, tự chọn 5 ngày học trong một tháng."></head><body><style>
+<meta name="description" content="Đăng ký khoá AI Agent 5 buổi của SPAI: chọn cá nhân hoặc doanh nghiệp, chọn lịch học phù hợp."></head><body><style>
 /* Cùng bộ màu trang thư mời + test: nền xanh đêm logo SPAI (#070E1C), chữ sáng, nút vàng #FFD45C, khung điện thoại 440px */
 :root{--bg:#070E1C;--bg2:#0B1A33;--card:#0F1F3A;--ink:#F1F4FA;--ink2:#A9B6CC;--gold:#FFD45C;--gold2:#FFD45C;--gold3:#FFE38A;--line:#2E4470;--ok:#6AF7E8;--warn:#FF8A7A;
 --btn-bg:#FFD45C;--btn-fg:#070E1C;--soft:#0B1A33;--hl:#182B4D;--f:"Times New Roman",Times,"Liberation Serif",serif;color-scheme:dark}
@@ -68,6 +68,8 @@ button:focus-visible,a:focus-visible,.opt:focus-within{outline:2px solid var(--g
 .luoi button:disabled{color:#5F6F8D;cursor:not-allowed}.luoi button.kin{text-decoration:line-through}
 .luoi button.on{background:var(--btn-bg);color:var(--btn-fg);font-weight:700}
 .luoi button.on small{display:block;font-size:11px;line-height:1;font-weight:400}
+.tuan{display:grid;grid-template-columns:minmax(76px,auto) repeat(var(--cot),minmax(0,1fr));gap:6px;align-items:center}.tuan span{font-size:14px;text-align:center;color:var(--ink2)}.tuan b{font-weight:400;font-size:15.5px}
+.tuan button{min-height:44px;padding:4px;font-size:15px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}.tuan button.on{background:var(--btn-bg);color:var(--btn-fg);font-weight:700}.tuan button:disabled{color:#5F6F8D;background:none;cursor:not-allowed}
 .chon{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15.5px}.chon li{display:grid;grid-template-columns:52px 1fr auto auto;gap:8px;align-items:center;border:1px solid var(--line);padding:4px 6px 4px 10px;min-height:44px}
 .chon b{color:var(--gold);font-weight:400}.chon button{min-height:36px;padding:2px 10px;font-size:14px;background:none;color:var(--ink)}
 .gio{font:inherit;font-size:16px;min-height:44px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:4px 6px}.gio:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
@@ -83,13 +85,13 @@ button:focus-visible,a:focus-visible,.opt:focus-within{outline:2px solid var(--g
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-/* ===== CẤU HÌNH — chốt 22/12/2026: một khoá 5 buổi × 120 phút trong 1 tháng. Giá + lịch do máy chủ quyết, đây chỉ để hiển thị. ===== */
+/* ===== CẤU HÌNH — khoá 5 buổi × 120 phút. Cá nhân chọn khung trống, máy chủ xếp lớp ghép; doanh nghiệp chọn 5 ngày giờ riêng (chốt 25/12/2026). Giá + lịch do máy chủ quyết, đây chỉ để hiển thị. ===== */
 const CFG={
   API_URL:"https://script.google.com/macros/s/AKfycbwaXKUsGfR5XsNBXaxyVGpnt3cPRlUV2_78fwatepOtRSZjDBv3F-dvo9Dk7K-lWKMR/exec",
   BANK:{bin:"970422",account:"0974393727",name:"TON BINH TINH",label:"MB Bank",code:"mb"},
   HOTLINE:"0974 393 727", HOLD_GIO:24, SO_BUOI:5,
-  LOAI:{CN:{ten:"Cá nhân",gia:3500000,nguoi:1,cho:"Một người học, làm trên việc thật của chính mình"},
-        DN:{ten:"Doanh nghiệp",gia:7300000,nguoi:5,cho:"Tối đa 5 người cùng một doanh nghiệp, học chung một lịch"}}
+  LOAI:{CN:{ten:"Cá nhân",gia:3500000,nguoi:1,cho:"Học lớp ghép cùng trình độ, tối đa 10 người"},
+        DN:{ten:"Doanh nghiệp",gia:7300000,nguoi:5,cho:"Tối đa 5 người cùng một doanh nghiệp, học riêng, tự chọn ngày giờ"}}
 };
 const THU=["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -99,7 +101,9 @@ const ngayNgan=s=>s.slice(8,10)+"/"+s.slice(5,7);
 const thang=(s,n)=>{const y=+s.slice(0,4),m=+s.slice(5,7)-1+n,cuoi=new Date(Date.UTC(y,m+1,0)).getUTCDate();return new Date(Date.UTC(y,m,Math.min(+s.slice(8,10),cuoi))).toISOString().slice(0,10)};
 const sdt=v=>{let p=String(v||"").replace(/\D/g,"");if(/^84\d{9,10}$/.test(p))p="0"+p.slice(2);return p};
 const KHOA="spaiDK:v3";
-const MOI=()=>({b:0,loai:"",soNguoi:1,buoi:[],gio:{},gioChung:"20:00",ten:"",sdt:"",email:"",tenDN:"",hoaDon:false,mst:"",diaChi:"",maTest:"",pay:null});
+const MOI=()=>({b:0,loai:"",soNguoi:1,khung:[],buoi:[],gio:{},gioChung:"20:00",ten:"",sdt:"",email:"",tenDN:"",hoaDon:false,mst:"",diaChi:"",maTest:"",pay:null});
+/* Lớp ghép: máy chủ bản mới trả LICH.khung; máy chủ bản cũ thì cá nhân vẫn chọn 5 ngày như trước */
+const ghep=()=>S.loai==="CN"&&(LICH?!!LICH.khung:S.khung.length>0), maKhung=k=>k.thu+" "+k.gio;
 let giuTai=false, LICH=null, THANG="";   // lịch tải từ máy chủ + tháng đang xem
 let S=Object.assign(MOI(),JSON.parse(localStorage.getItem(KHOA)||"null")||{});
 const luu=()=>localStorage.setItem(KHOA,JSON.stringify(S));
@@ -116,12 +120,12 @@ function ve(giuCuon){const y=scrollY;
 
 function veLoai(){
   return `<div class="stack"><p class="cap">Bước 1 / 4 · Người học</p><h1>Đăng ký khoá AI Agent 5 buổi</h1>
-  <p class="muted">5 buổi, mỗi buổi 120 phút, học trong một tháng vào ngày bạn chọn. Cá nhân và doanh nghiệp học cùng một nội dung.</p>
+  <p class="muted">5 buổi, mỗi buổi 120 phút. Cá nhân và doanh nghiệp học cùng một nội dung.</p>
   <div class="goi">${Object.entries(CFG.LOAI).map(([k,x])=>`<label class="opt"><input type="radio" name="loai" value="${k}" ${S.loai===k?"checked":""}>
     <b>${x.ten}</b><span class="amount">${tien(x.gia)}</span><span class="muted small">${x.cho}. Học phí cả khoá, chưa gồm VAT.</span></label>`).join("")}</div>
   ${S.loai==="DN"?`<h3 id="nhanSo">Bao nhiêu người học?</h3><div class="so" role="radiogroup" aria-labelledby="nhanSo">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="so" value="${n}" ${S.soNguoi===n?"checked":""}>${n}</label>`).join("")}</div>`:""}
-  <div class="nav"><button class="pri" id="toiB2" ${S.loai?"":"disabled"}>Chọn ngày học</button></div>
-  <p class="muted small">Chưa làm bài test? <a href="../phan-lop/">Làm bài test 10 phút</a> để giảng viên chuẩn bị bài đúng trình độ. Bạn đăng ký trước, làm test sau cũng được.</p></div>`}
+  <div class="nav"><button class="pri" id="toiB2" ${S.loai?"":"disabled"}>Chọn lịch học</button></div>
+  <p class="muted small">Chưa làm bài test? <a href="../phan-lop/">Làm bài test 10 phút</a> để được xếp vào lớp đúng trình độ. Không làm thì bạn vào lớp Mới bắt đầu.</p></div>`}
 
 /* Giờ học: phút trong ngày; một khung bận khi chồng lên lịch đã có (máy chủ kiểm lại lần nữa) */
 const phut=h=>+h.slice(0,2)*60+ +h.slice(3),hetGio=h=>{const p=phut(h)+(LICH?LICH.phut:120);return pad(Math.floor(p/60)%24)+":"+pad(p%60)};
@@ -134,12 +138,24 @@ function chonDuoc(d){
   if(!LICH||d<LICH.tu||d>LICH.cuoi||kinNgay(d))return false;
   const b=[...S.buoi.filter(x=>x!==d),d].sort();
   return b[0]<=LICH.den&&b[b.length-1]<=thang(b[0],1)}
+const duNgay=()=>ghep()?S.khung.length>0:S.buoi.length===CFG.SO_BUOI;
 function veLich(){
-  return `<div class="stack"><p class="cap">Bước 2 / 4 · Lịch học</p><h2>Chọn 5 ngày và khung giờ</h2>
-  <p class="muted">Mỗi ngày trong tuần có hai khung giờ: 14:00–16:00 và 20:00–22:00. Năm buổi nằm trong một tháng kể từ buổi đầu.</p>
+  if(S.loai==="CN"&&(!LICH||LICH.khung))return `<div class="stack"><p class="cap">Bước 2 / 4 · Lịch học</p><h2>Bạn trống khung nào trong tuần?</h2>
+  <p class="muted">Mỗi lớp học một khung cố định, mỗi tuần một buổi, trong 5 tuần. Chọn mọi khung bạn học được, SPAI xếp bạn vào lớp cùng trình độ ở một trong các khung đó.</p>
+  <div id="lichO">${LICH?khungTuan():'<p class="muted">Đang tải lịch…</p>'}</div>
+  <p class="loi" id="loi" role="alert" hidden></p>
+  <div class="nav"><button class="sec" id="lui">Quay lại</button><button class="pri" id="toiB3" ${duNgay()?"":"disabled"}>${duNgay()?"Tiếp":"Chọn ít nhất một khung"}</button></div></div>`;
+  return `<div class="stack"><p class="cap">Bước 2 / 4 · Lịch học</p><h2>Chọn 5 ngày và giờ học</h2>
+  <p class="muted">Chọn ngày và giờ riêng cho doanh nghiệp, mỗi buổi 120 phút. Năm buổi nằm trong một tháng kể từ buổi đầu.</p>
   <div id="lichO">${LICH?khungLich():'<p class="muted">Đang tải lịch…</p>'}</div>
   <p class="loi" id="loi" role="alert" hidden></p>
   <div class="nav"><button class="sec" id="lui">Quay lại</button><button class="pri" id="toiB3" ${S.buoi.length===CFG.SO_BUOI?"":"disabled"}>${S.buoi.length===CFG.SO_BUOI?"Tiếp":"Còn chọn "+(CFG.SO_BUOI-S.buoi.length)+" ngày"}</button></div></div>`}
+function khungTuan(){
+  const gio=[...new Set(LICH.khung.map(k=>k.gio))],o=(t,g)=>{const k=LICH.khung.find(x=>x.thu===t&&x.gio===g),ma=t+" "+g,on=S.khung.includes(ma),kin=!k||(!k.moi&&!k.lop.length);
+    return `<button type="button" data-khung="${ma}" class="${on?"on":kin?"kin":""}" aria-pressed="${on}" aria-label="${THU[t]} ${g}${kin?", đã kín":""}" ${kin&&!on?"disabled":""}>${kin?"Kín":on?"✓ Chọn":"Trống"}</button>`};
+  return `<div class="tuan" style="--cot:${gio.length}"><span></span>${gio.map(g=>`<span>${g}–${hetGio(g)}</span>`).join("")}${[1,2,3,4,5,6,0].map(t=>`<b>${THU[t]}</b>${gio.map(g=>o(t,g)).join("")}`).join("")}</div>
+  <p class="muted small" style="margin:8px 0">Chọn càng nhiều khung càng dễ có lớp sớm.</p>`}
+const chuKhung=ds=>ds.map(m=>{const [t,g]=m.split(" ");return THU[t]+" "+g+"–"+hetGio(g)}).join("<br>");
 function khungLich(){
   const m=THANG,dau=new Date(m+"-01T00:00:00Z"),lech=(dau.getUTCDay()+6)%7,so=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),b=[...S.buoi].sort();
   let o=["T2","T3","T4","T5","T6","T7","CN"].map(x=>`<span>${x}</span>`).join("")+"<span></span>".repeat(lech);
@@ -151,10 +167,10 @@ function khungLich(){
   <ul class="chon">${b.map((d,i)=>`<li><b>Buổi ${i+1}</b><span>${ngay(d)}</span>${oGio(`data-gio="${d}" aria-label="Khung giờ buổi ${i+1}"`,S.gio[d],d)}<button type="button" data-ngay="${d}" aria-label="Bỏ ${ngay(d)}">Bỏ</button></li>`).join("")}</ul>`}
 const gioCua=p=>[...p.buoi].sort().map((d,i)=>Array.isArray(p.gio)?p.gio[i]:p.gio[d]);
 const lietKe=p=>{const g=gioCua(p);return [...p.buoi].sort().map((d,i)=>THU[new Date(d+"T00:00:00Z").getUTCDay()]+" "+ngayNgan(d)+", "+g[i]+" – "+hetGio(g[i])).join("<br>")};
-function tomTat(p){return `<dt>Khoá</dt><dd>AI Agent 5 buổi · ${CFG.LOAI[p.loai].ten}${p.loai==="DN"?" · "+p.soNguoi+" người":""}</dd><dt>5 buổi</dt><dd>${lietKe(p)}</dd>`}
-function veThongTin(){const dn=S.loai==="DN";
+function tomTat(p){return `<dt>Khoá</dt><dd>AI Agent 5 buổi · ${CFG.LOAI[p.loai].ten}${p.loai==="DN"?" · "+p.soNguoi+" người":""}</dd>${p.buoi.length||!(p.khung||[]).length?`<dt>5 buổi</dt><dd>${lietKe(p)}</dd>`:`<dt>Khung trống</dt><dd>${chuKhung(p.khung)}</dd>`}${p.lop?`<dt>Mã lớp</dt><dd>${esc(p.lop)}</dd>`:""}`}
+function veThongTin(){const dn=S.loai==="DN",tt=ghep()?{...S,buoi:[]}:{...S,khung:[]};
   return `<div class="stack"><p class="cap">Bước 3 / 4 · Thông tin</p><h2>${dn?"Người liên hệ của doanh nghiệp":"Thông tin học viên"}</h2>
-  <div class="box"><dl class="tom">${tomTat(S)}<dt>Học phí</dt><dd><b>${tien(CFG.LOAI[S.loai].gia)}</b>, chưa gồm VAT</dd></dl></div>
+  <div class="box"><dl class="tom">${tomTat(tt)}<dt>Học phí</dt><dd><b>${tien(CFG.LOAI[S.loai].gia)}</b>, chưa gồm VAT</dd></dl></div>
   <label class="f">Họ và tên<input type="text" id="ten" value="${esc(S.ten)}" autocomplete="name"></label>
   <label class="f">Số điện thoại<input type="tel" id="sdt" value="${esc(S.sdt)}" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"></label>
   <p class="muted small" style="margin-top:-8px">Dùng số này để đăng nhập Phòng Lab${dn?", cả nhóm dùng chung":""}.</p>
@@ -166,6 +182,7 @@ function veThongTin(){const dn=S.loai==="DN";
   <p class="muted small">SPAI liên hệ riêng về phần VAT khi xuất hoá đơn.</p></div>
   <input type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
   <div class="box small muted"><b style="color:var(--ink)">Quy định</b>
+    ${ghep()?`<span>• Nhận học phí xong, SPAI xếp lớp và gửi lịch 5 buổi qua email. Chuyển khoản từ Thứ Hai đến Thứ Tư thì học trong tuần nếu khung chưa qua, từ Thứ Năm thì sang tuần sau.</span>`:""}
     <span>• Lịch chỉ được giữ khi đã chuyển khoản. Quá ${CFG.HOLD_GIO} giờ chưa chuyển khoản, đăng ký tự huỷ.</span>
     <span>• Huỷ trước buổi 1: hoàn 100% học phí. Sau buổi 1: không hoàn; cần đổi ngày giờ các buổi còn lại thì gọi ${CFG.HOTLINE}.</span>
     <span>• Trường hợp bất khả kháng, SPAI báo trước ít nhất 1 tiếng để đổi khung giờ hoặc chuyển buổi học sang ngày khác trong tuần.</span></div>
@@ -176,7 +193,7 @@ function veThanhToan(){const p=S.pay;if(!p)return"";
   if(p.step==="huy")return `<div class="stack"><p class="cap">Đăng ký đã huỷ</p><h2>Quá ${CFG.HOLD_GIO} giờ chưa chuyển khoản</h2><p class="muted">Đăng ký ${esc(p.id)} đã tự huỷ. Nếu bạn đã chuyển khoản, gọi ${CFG.HOTLINE} để SPAI kiểm tra.</p><div class="nav"><button class="pri" id="lamLai">Đăng ký lại</button></div></div>`;
   const han=new Date((p.at||Date.now())+CFG.HOLD_GIO*3600e3),hanChu=pad(han.getHours())+":"+pad(han.getMinutes())+" "+pad(han.getDate())+"/"+pad(han.getMonth()+1);
   return `<div class="stack"><p class="cap">Bước 4 / 4 · Thanh toán</p><h2>Chuyển khoản học phí</h2>
-  <p class="muted small">${CFG.LOAI[p.loai].ten}${p.loai==="DN"?" · "+p.soNguoi+" người":""} · ${p.buoi.map((d,i)=>ngayNgan(d)+" "+p.gio[i]).join(" · ")}</p>
+  <p class="muted small">${CFG.LOAI[p.loai].ten}${p.loai==="DN"?" · "+p.soNguoi+" người":""}${p.buoi.map((d,i)=>" · "+ngayNgan(d)+" "+p.gio[i]).join("")}</p>${p.duKien?`<div class="box"><b>Lịch dự kiến, chốt khi nhận học phí</b><span>${THU[new Date(p.duKien.buoi[0]+"T00:00:00Z").getUTCDay()]} ${p.duKien.gio[0]}–${hetGio(p.duKien.gio[0])}, 5 buổi: ${p.duKien.buoi.map(ngayNgan).join(", ")}</span><span>Lớp trình độ: ${esc(p.duKien.trinhDo)}</span></div>`:""}
   <div class="qrbig" id="qrBig"></div>
   <div class="qrbtns"><button class="pri" id="btnBank">Chuyển khoản</button><button class="sec" id="btnSaveQr">Lưu ảnh QR</button></div>
   <div class="box"><dl class="tom"><dt>Số tiền</dt><dd class="amount">${tien(p.fee)}</dd>
@@ -188,7 +205,7 @@ function veThanhToan(){const p=S.pay;if(!p)return"";
   <p class="muted small">Mã đăng ký ${esc(p.id)}. Đóng trang vẫn được — mở lại trang này trên cùng máy để xem trạng thái.</p></div>`}
 function veXong(){const p=S.pay;
   return `<div class="stack"><p class="cap">Hoàn tất</p><h2 class="ok">${p.step==="hold"?"Đã nhận học phí":"Đăng ký thành công"}</h2>
-  ${p.step==="hold"?`<div class="canh">SPAI đã nhận ${tien(p.fee)}, nhưng một trong 5 buổi bạn chọn vừa kín lịch. SPAI sẽ gọi bạn trong hôm nay để xếp ngày khác hoặc hoàn tiền.</div>`:
+  ${p.step==="hold"?`<div class="canh">SPAI đã nhận ${tien(p.fee)}, nhưng ${p.buoi.length?"một trong 5 buổi bạn chọn":"khung giờ bạn chọn"} vừa kín lịch. SPAI sẽ gọi bạn trong hôm nay để xếp lịch khác hoặc hoàn tiền.</div>`:
   `<p class="muted">SPAI đã nhận ${tien(p.fee)}. Email xác nhận kèm lịch 5 buổi và link phòng học đã gửi tới hộp thư của bạn (xem cả mục Spam / Quảng cáo).</p>`}
   <div class="box"><dl class="tom"><dt>Mã</dt><dd>${esc(p.id)}</dd>${tomTat(p)}</dl></div>
   ${p.step==="done"?`<div class="box"><h3>Việc tiếp theo</h3><span>1. Mở <a href="https://ai-lab.acgentic.com/">Phòng Lab</a>, đăng nhập bằng mã <b>${esc(p.id)}</b> và số điện thoại vừa đăng ký.</span><span>2. Làm mục “Chuẩn bị” ở đầu bài Buổi 1.</span><span>3. Chưa làm bài test thì <a href="../phan-lop/">làm bài test 10 phút</a> để giảng viên chuẩn bị bài.</span></div>`:""}
@@ -202,7 +219,7 @@ function sauVe(){clearInterval(poll);
   const on=(id,f)=>{const e=$("#"+id);if(e)e.onclick=f};
   on("lui",()=>{S.b=Math.max(0,S.b-1);luu();ve()});
   on("toiB2",()=>{S.b=1;luu();ve()});
-  on("toiB3",()=>{if(S.buoi.length!==CFG.SO_BUOI)return;S.b=2;luu();ve()});
+  on("toiB3",()=>{if(!duNgay())return;S.b=2;luu();ve()});
   on("xacNhan",xacNhan);on("lamLai",()=>{const giu={ten:S.ten,sdt:S.sdt,email:S.email,tenDN:S.tenDN,maTest:S.maTest,loai:S.loai,soNguoi:S.soNguoi};S=Object.assign(MOI(),giu);LICH=null;luu();ve()});
   on("btnBank",openBanks);on("btnSaveQr",saveQr);on("daCK",baoCK);
   on("cpMemo",e=>chep(S.pay.memo,e.target));on("cpAcc",e=>chep(CFG.BANK.account,e.target));
@@ -216,6 +233,7 @@ function baoLoi(t){const l=$("#loi");if(l){l.textContent=t;l.hidden=!t}}
 async function taiLich(){const r=await api({action:"lich5"});if(S.b!==1)return;
   if(!r.ok){$("#lichO").innerHTML=`<p class="loi">${esc(r.error||"Không tải được lịch")}</p><button class="sec" id="taiLai">Tải lại lịch</button>`;$("#taiLai").onclick=()=>{$("#lichO").innerHTML='<p class="muted">Đang tải lịch…</p>';taiLich()};return}
   LICH=r;Object.keys(r.gia).forEach(k=>CFG.LOAI[k].gia=r.gia[k]);
+  if(r.khung){const con=r.khung.filter(k=>k.moi||k.lop.length).map(maKhung);S.khung=S.khung.filter(m=>con.includes(m))}
   S.buoi=S.buoi.filter(d=>d>=r.tu&&d<=r.cuoi&&!kinNgay(d));
   if(!r.gio.includes(S.gioChung))S.gioChung=r.gio[r.gio.length-1];
   S.buoi.forEach(d=>{if(!S.gio[d]||!r.gio.includes(S.gio[d])||!ranh(d,S.gio[d]))S.gio[d]=gioGan(d,S.gio[d]||S.gioChung)});luu();
@@ -226,6 +244,7 @@ function ganLich(){
       if(lech.length)baoLoi("Giờ "+g.value+" đã kín ở "+lech.length+" ngày: "+lech.join(", ")+".");$("#gioChung").focus({preventScroll:true})}
     else if(g.dataset.gio){S.gio[g.dataset.gio]=g.value;luu()}};
   $("#lichO").onclick=e=>{
+  const kh=e.target.closest("[data-khung]");if(kh){const m=kh.dataset.khung;S.khung=S.khung.includes(m)?S.khung.filter(x=>x!==m):LICH.khung.map(maKhung).filter(x=>x===m||S.khung.includes(x));luu();ve(true);const f=$(`[data-khung="${m}"]`);if(f)f.focus({preventScroll:true});return}
   const t=e.target.closest("[data-th]"),n=e.target.closest("[data-ngay]");let sau="";
   if(t&&!t.disabled){THANG=thang(THANG+"-01",+t.dataset.th).slice(0,7);sau=`[data-th="${t.dataset.th}"]`}
   else if(n&&!n.disabled){const d=n.dataset.ngay;S.buoi=S.buoi.includes(d)?S.buoi.filter(x=>x!==d):[...S.buoi,d].sort();let doi="";if(S.buoi.includes(d)){S.gio[d]=gioGan(d,S.gioChung);if(S.gio[d]!==S.gioChung)doi="Ngày "+ngayNgan(d)+" đã kín lúc "+S.gioChung+", tạm xếp "+S.gio[d]+"."}else delete S.gio[d];
@@ -247,13 +266,14 @@ async function xacNhan(){baoLoi("");
   if(sai.length){sai.forEach(([id])=>$("#"+id).setAttribute("aria-invalid","true"));baoLoi(sai.map(x=>x[1]).join(". ")+".");$("#"+sai[0][0]).focus();return}
   const n=$("#xacNhan");n.disabled=true;n.textContent="Đang giữ đăng ký…";
   const r=await api(null,{action:"dangky",ten:S.ten,sdt:S.sdt,email:S.email,tenDN:S.tenDN,hoaDon:S.hoaDon,mst:S.mst,diaChi:S.diaChi,
-    goi:"AI5",loai:S.loai,soNguoi:S.soNguoi,buoi:S.buoi.map(d=>({ngay:d,gio:S.gio[d]})),maTest:S.maTest,website:$("#website").value});
+    goi:"AI5",loai:S.loai,soNguoi:S.soNguoi,...(ghep()?{khung:S.khung.map(m=>({thu:+m.split(" ")[0],gio:m.split(" ")[1]}))}:{buoi:S.buoi.map(d=>({ngay:d,gio:S.gio[d]}))}),maTest:S.maTest,website:$("#website").value});
   n.disabled=false;n.textContent="Xác nhận & thanh toán";
   if(!r.ok){
+    if(r.khungKin){S.b=1;LICH=null;luu();giuTai=true;ve();giuTai=false;await taiLich();baoLoi(r.error);return}
     if(r.kin){S.buoi=S.buoi.filter(d=>!r.kin.includes(d));S.b=1;LICH=null;luu();giuTai=true;ve();giuTai=false;await taiLich();baoLoi(r.error);return}   // vừa có người lấy giờ này → về chọn lại, giữ các buổi còn trống
     baoLoi(r.error||"Chưa đăng ký được, thử lại.");return}
   if(!r.id){baoLoi("Chưa đăng ký được, thử lại.");return}
-  S.pay={id:r.id,memo:r.memo,fee:r.fee,loai:r.loai,soNguoi:r.soNguoi,buoi:r.buoi,gio:r.gio,at:r.at||Date.now(),step:"pay"};S.b=3;luu();ve()}
+  S.pay={id:r.id,memo:r.memo,fee:r.fee,loai:r.loai,soNguoi:r.soNguoi,buoi:r.buoi,gio:r.gio,khung:r.buoi.length?[]:[...S.khung],duKien:r.duKien,at:r.at||Date.now(),step:"pay"};S.b=3;luu();ve()}
 
 /* ===== VietQR động (EMVCo) — cùng cách tạo mã với trang thư mời ===== */
 function tlv(id,v){return id+pad(v.length)+v}
@@ -265,7 +285,7 @@ function veQR(){const b=$("#qrBig");if(!b)return;b.innerHTML="";if(window.QRCode
 function veQRZalo(){const b=$("#qrZalo");if(b&&window.QRCode)new QRCode(b,{text:S.pay.zalo,width:360,height:360,colorDark:"#070E1C",colorLight:"#FFFFFF",correctLevel:QRCode.CorrectLevel.M})}
 async function kiemTT(){const p=S.pay;if(!p||p.step!=="pay")return;
   const r=await api({action:"status",id:p.id});if(!r.ok&&r.error!=="NOT_FOUND")return;if(S.pay!==p)return;
-  if(r.status==="PAID"||r.status==="PAID_HOLD"){p.step=r.status==="PAID"?"done":"hold";if(r.zalo)p.zalo=r.zalo;dongBanks();luu();ve()}
+  if(r.status==="PAID"||r.status==="PAID_HOLD"){p.step=r.status==="PAID"?"done":"hold";if(r.zalo)p.zalo=r.zalo;if(r.buoi&&r.buoi[0]){p.buoi=r.buoi;p.gio=r.gio;p.lop=r.lop}dongBanks();luu();ve()}
   else if(r.status==="CANCELLED"||r.error==="NOT_FOUND"){p.step="huy";dongBanks();luu();ve()}}
 async function baoCK(){const n=$("#daCK");n.disabled=true;const r=await api(null,{action:"paid",id:S.pay.id});
   if(r.ok){S.pay.daBao=true;luu();$("#choTien").textContent="Đã ghi nhận bạn báo chuyển khoản. Đang chờ tiền về…";if(r.status!=="PENDING")kiemTT()}else n.disabled=false}

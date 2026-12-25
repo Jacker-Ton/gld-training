@@ -9,18 +9,22 @@ Trang giới thiệu, bài test đầu vào và đăng ký khoá AI Agent của 
 | | |
 |---|---|
 | Học phí | Cá nhân 3.500.000đ · Doanh nghiệp 7.300.000đ (tối đa 5 người), chưa gồm VAT |
-| Thời lượng | 5 buổi × 120 phút trong một tháng, học viên tự chọn 5 ngày |
-| Lượt nhận | Mỗi khung giờ một lượt đăng ký, tối đa hai lượt mỗi ngày |
+| Thời lượng | 5 buổi × 120 phút |
+| Cá nhân | Lớp ghép tối đa 10 người cùng trình độ, một khung cố định mỗi tuần, 5 tuần. Học viên chọn các khung trống, máy xếp lớp khi học phí về |
+| Doanh nghiệp | Học riêng, tự chọn 5 ngày và giờ (08:00–22:00) trong một tháng |
+| Số buổi dạy | Tối đa hai buổi mỗi ngày, tính cả lớp ghép lẫn doanh nghiệp |
 | Hình thức | Trực tuyến qua Jitsi Meet |
-| Khung giờ | 14:00–16:00 và 20:00–22:00, tất cả các ngày trong tuần; sửa ở `DK.AI5.GIO` trong Apps Script |
+| Khung lớp ghép | 14:00–16:00 và 20:00–22:00, tất cả các ngày trong tuần; sửa ở `DK.AI5.GIO` trong Apps Script |
 | Bất khả kháng | Báo học viên trước ít nhất 1 tiếng để đổi khung giờ hoặc chuyển ngày khác trong tuần |
 
 ## Trang hoạt động thế nào
 
-- **Bài test** (`/phan-lop/`) cho biết trình độ để giảng viên chuẩn bị bài, không bắt buộc. **Đăng ký** (`/dang-ky/`): chọn người học → chọn 5 ngày và giờ → thông tin → VietQR, tự xác nhận qua SePay.
+- **Bài test** (`/phan-lop/`) cho biết trình độ để giảng viên chuẩn bị bài, không bắt buộc, không làm thì tính là Mới bắt đầu. **Đăng ký** (`/dang-ky/`): chọn người học → cá nhân chọn khung trống, doanh nghiệp chọn 5 ngày giờ → thông tin → VietQR, tự xác nhận qua SePay.
 - Email xác nhận kèm lịch 5 buổi (.ics), link phòng học, nhóm Zalo và **Mã đăng ký** để đăng nhập Phòng Lab.
+- Xếp lớp: vào lớp cùng trình độ, trùng khung, chưa học buổi 1, còn chỗ (ưu tiên có người làm test cùng ngày, rồi cùng tuần); không có thì mở lớp mới. Đăng ký Thứ Hai đến Thứ Tư học trong tuần, sau đó sang tuần sau. Hết khung thì SPAI nhận email để xếp tay.
+- Mã lớp: `CN-<MMyy><số thứ tự>-<ngày buổi 1>` hoặc `DN-…`. Lớp mới tự vào tab **Nhóm Zalo** và SPAI nhận email nhắc tạo nhóm. Dán link nhóm vào cột B, cả lớp nhận email có link.
 - Đăng ký chưa thanh toán sau 24 giờ tự huỷ. Giảng viên bận ngày hoặc giờ nào thì ghi vào tab **Ngày bận** của Sheet (để trống giờ là bận cả ngày).
-- Đổi lịch của một học viên: trong tab Đăng ký sửa các ô **Buổi** và **Giờ học**, rồi gõ `Đổi lịch` vào ô **Email đã gửi**. Khách nhận email lịch mới, ô tự về `Đã gửi`.
+- Đổi lịch: trong tab Đăng ký, ở dòng của một học viên (lớp ghép thì chọn một người bất kỳ, cả lớp đổi theo), sửa các ô **Buổi** và **Giờ học**, rồi gõ `Đổi lịch` vào ô **Email đã gửi**. Khách (hoặc cả lớp) nhận email lịch mới, ô tự về `Đã gửi`.
 - Học viên gói cũ: dòng đăng ký cũ vẫn đối soát, đăng nhập như trước; không nhận đăng ký mới hay gia hạn gói cũ.
 
 ## Đưa bản mới lên chạy thật (đúng thứ tự)
