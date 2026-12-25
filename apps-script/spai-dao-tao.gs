@@ -160,8 +160,9 @@ const DK = {
   // Tài khoản nhận học phí, khách chọn ở bước thanh toán; dòng đầu là mặc định. Dòng chưa có số tài khoản thì trang không hiện, SePay không đọc.
   // Chỉ điền số tài khoản SAU KHI đã liên kết ngân hàng đó trong SePay, nếu không tiền về mà máy không tự xác nhận.
   BANKS: [
-    { code: 'mb', bin: '970422', label: 'MB Bank', account: '0974393727', name: 'TON BINH TINH' },
-    { code: 'tpb', bin: '970423', label: 'TPBank', account: '', name: '' }
+    { code: 'mb', bin: '970422', label: 'MB Bank', account: '1278558888', name: 'CTY TNHH GP CN SPAI' },
+    { code: 'tpb', bin: '970423', label: 'TPBank', account: '', name: '' },
+    { code: 'mb', bin: '970422', label: 'MB Bank (cá nhân, cũ)', account: '0974393727', name: 'TON BINH TINH', an: true }   // không hiện với khách, vẫn đối soát người đã lưu mã QR cũ
   ],
   GIA: { BB: { tc: 2000000, ud: 1600000, ten: 'Basic Begin', max: 10 },
          P2P: { tc: 3500000, ud: 3200000, ten: 'Project Practice Pro', max: 8 },
@@ -537,7 +538,7 @@ function syncSePay(choMs) {
   try {
     nangZalo_();
     let doc = 0, khop = 0; const loi = [];
-    bankNhan_().forEach(tk => {                                              // một tài khoản lỗi không làm dừng tài khoản kia
+    bankDoc_().forEach(tk => {                                              // một tài khoản lỗi không làm dừng tài khoản kia
       try { const k = docSePay_(P, token, tk); doc += k.doc; khop += k.khop; } catch (x) { loi.push(tk.label + ': ' + x); }
     });
     if (!loi.length) { P.deleteProperty('SEPAY_LOI_AT'); return { ok: true, doc: doc, khop: khop }; }
@@ -549,7 +550,7 @@ function syncSePay(choMs) {
     return { ok: false, error: String(x) };
   } finally { lock.releaseLock(); }
 }
-const bankNhan_ = () => DK.BANKS.filter(b => b.account);
+const bankDoc_ = () => DK.BANKS.filter(b => b.account), bankNhan_ = () => bankDoc_().filter(b => !b.an);
 /* Đọc giao dịch mới của một tài khoản; mỗi tài khoản nhớ mốc riêng (tài khoản đầu tiên giữ tên mốc cũ) */
 function docSePay_(P, token, tk) {
   const moc = tk.account === '0974393727' ? 'SEPAY_LAST_ID' : 'SEPAY_LAST_ID_' + tk.code + '_' + tk.account;
