@@ -99,7 +99,7 @@ const ngayNgan=s=>s.slice(8,10)+"/"+s.slice(5,7);
 const thang=(s,n)=>{const y=+s.slice(0,4),m=+s.slice(5,7)-1+n,cuoi=new Date(Date.UTC(y,m+1,0)).getUTCDate();return new Date(Date.UTC(y,m,Math.min(+s.slice(8,10),cuoi))).toISOString().slice(0,10)};
 const sdt=v=>{let p=String(v||"").replace(/\D/g,"");if(/^84\d{9,10}$/.test(p))p="0"+p.slice(2);return p};
 const KHOA="spaiDK:v3";
-const MOI=()=>({b:0,loai:"",soNguoi:1,buoi:[],gio:{},gioChung:"21:00",ten:"",sdt:"",email:"",tenDN:"",hoaDon:false,mst:"",diaChi:"",maTest:"",pay:null});
+const MOI=()=>({b:0,loai:"",soNguoi:1,buoi:[],gio:{},gioChung:"20:00",ten:"",sdt:"",email:"",tenDN:"",hoaDon:false,mst:"",diaChi:"",maTest:"",pay:null});
 let giuTai=false, LICH=null, THANG="";   // lịch tải từ máy chủ + tháng đang xem
 let S=Object.assign(MOI(),JSON.parse(localStorage.getItem(KHOA)||"null")||{});
 const luu=()=>localStorage.setItem(KHOA,JSON.stringify(S));
@@ -135,8 +135,8 @@ function chonDuoc(d){
   const b=[...S.buoi.filter(x=>x!==d),d].sort();
   return b[0]<=LICH.den&&b[b.length-1]<=thang(b[0],1)}
 function veLich(){
-  return `<div class="stack"><p class="cap">Bước 2 / 4 · Lịch học</p><h2>Chọn 5 ngày và giờ học</h2>
-  <p class="muted">Chọn ngày bất kỳ trong tuần và giờ bắt đầu, mỗi buổi 120 phút. Năm buổi nằm trong một tháng kể từ buổi đầu.</p>
+  return `<div class="stack"><p class="cap">Bước 2 / 4 · Lịch học</p><h2>Chọn 5 ngày và khung giờ</h2>
+  <p class="muted">Mỗi ngày trong tuần có hai khung giờ: 14:00–16:00 và 20:00–22:00. Năm buổi nằm trong một tháng kể từ buổi đầu.</p>
   <div id="lichO">${LICH?khungLich():'<p class="muted">Đang tải lịch…</p>'}</div>
   <p class="loi" id="loi" role="alert" hidden></p>
   <div class="nav"><button class="sec" id="lui">Quay lại</button><button class="pri" id="toiB3" ${S.buoi.length===CFG.SO_BUOI?"":"disabled"}>${S.buoi.length===CFG.SO_BUOI?"Tiếp":"Còn chọn "+(CFG.SO_BUOI-S.buoi.length)+" ngày"}</button></div></div>`}
@@ -145,10 +145,10 @@ function khungLich(){
   let o=["T2","T3","T4","T5","T6","T7","CN"].map(x=>`<span>${x}</span>`).join("")+"<span></span>".repeat(lech);
   for(let i=1;i<=so;i++){const d=m+"-"+pad(i),k=b.indexOf(d),kin=kinNgay(d);
     o+=`<button type="button" data-ngay="${d}" class="${k>=0?"on":kin?"kin":""}" aria-pressed="${k>=0}" aria-label="${ngay(d)}${k>=0?", buổi "+(k+1):kin?", đã kín":""}" ${k>=0||(S.buoi.length<CFG.SO_BUOI&&chonDuoc(d))?"":"disabled"}>${i}${k>=0?`<small>buổi ${k+1}</small>`:""}</button>`}
-  const oGio=(id,chon,d)=>`<select class="gio" ${id}>${LICH.gio.map(h=>`<option value="${h}" ${h===chon?"selected":""} ${d&&!ranh(d,h)?"disabled":""}>${h}${d&&!ranh(d,h)?" (kín)":""}</option>`).join("")}</select>`;
-  return `<div class="gioChung" style="margin-bottom:10px"><label for="gioChung">Giờ bắt đầu</label>${oGio('id="gioChung"',S.gioChung)}</div><div class="lich"><div class="lich-h"><button type="button" data-th="-1" aria-label="Tháng trước" ${m>LICH.tu.slice(0,7)?"":"disabled"}>‹</button><b>Tháng ${+m.slice(5,7)}/${m.slice(0,4)}</b><button type="button" data-th="1" aria-label="Tháng sau" ${m<LICH.cuoi.slice(0,7)?"":"disabled"}>›</button></div><div class="luoi">${o}</div></div>
+  const oGio=(id,chon,d)=>`<select class="gio" ${id}>${LICH.gio.map(h=>`<option value="${h}" ${h===chon?"selected":""} ${d&&!ranh(d,h)?"disabled":""}>${h}–${hetGio(h)}${d&&!ranh(d,h)?" (kín)":""}</option>`).join("")}</select>`;
+  return `<div class="gioChung" style="margin-bottom:10px"><label for="gioChung">Khung giờ</label>${oGio('id="gioChung"',S.gioChung)}</div><div class="lich"><div class="lich-h"><button type="button" data-th="-1" aria-label="Tháng trước" ${m>LICH.tu.slice(0,7)?"":"disabled"}>‹</button><b>Tháng ${+m.slice(5,7)}/${m.slice(0,4)}</b><button type="button" data-th="1" aria-label="Tháng sau" ${m<LICH.cuoi.slice(0,7)?"":"disabled"}>›</button></div><div class="luoi">${o}</div></div>
   <p class="muted small" style="margin:8px 0">Ngày gạch ngang đã kín lịch. ${b.length?"Muốn buổi nào khác giờ thì đổi ngay ở dòng của buổi đó.":""}</p>
-  <ul class="chon">${b.map((d,i)=>`<li><b>Buổi ${i+1}</b><span>${ngay(d)}</span>${oGio(`data-gio="${d}" aria-label="Giờ bắt đầu buổi ${i+1}"`,S.gio[d],d)}<button type="button" data-ngay="${d}" aria-label="Bỏ ${ngay(d)}">Bỏ</button></li>`).join("")}</ul>`}
+  <ul class="chon">${b.map((d,i)=>`<li><b>Buổi ${i+1}</b><span>${ngay(d)}</span>${oGio(`data-gio="${d}" aria-label="Khung giờ buổi ${i+1}"`,S.gio[d],d)}<button type="button" data-ngay="${d}" aria-label="Bỏ ${ngay(d)}">Bỏ</button></li>`).join("")}</ul>`}
 const gioCua=p=>[...p.buoi].sort().map((d,i)=>Array.isArray(p.gio)?p.gio[i]:p.gio[d]);
 const lietKe=p=>{const g=gioCua(p);return [...p.buoi].sort().map((d,i)=>THU[new Date(d+"T00:00:00Z").getUTCDay()]+" "+ngayNgan(d)+", "+g[i]+" – "+hetGio(g[i])).join("<br>")};
 function tomTat(p){return `<dt>Khoá</dt><dd>AI Agent 5 buổi · ${CFG.LOAI[p.loai].ten}${p.loai==="DN"?" · "+p.soNguoi+" người":""}</dd><dt>5 buổi</dt><dd>${lietKe(p)}</dd>`}
@@ -167,7 +167,8 @@ function veThongTin(){const dn=S.loai==="DN";
   <input type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
   <div class="box small muted"><b style="color:var(--ink)">Quy định</b>
     <span>• Lịch chỉ được giữ khi đã chuyển khoản. Quá ${CFG.HOLD_GIO} giờ chưa chuyển khoản, đăng ký tự huỷ.</span>
-    <span>• Huỷ trước buổi 1: hoàn 100% học phí. Sau buổi 1: không hoàn; cần đổi ngày giờ các buổi còn lại thì gọi ${CFG.HOTLINE}.</span></div>
+    <span>• Huỷ trước buổi 1: hoàn 100% học phí. Sau buổi 1: không hoàn; cần đổi ngày giờ các buổi còn lại thì gọi ${CFG.HOTLINE}.</span>
+    <span>• Trường hợp bất khả kháng, SPAI báo trước ít nhất 1 tiếng để đổi khung giờ hoặc chuyển buổi học sang ngày khác trong tuần.</span></div>
   <p class="loi" id="loi" role="alert" hidden></p>
   <div class="nav"><button class="sec" id="lui">Quay lại</button><button class="pri" id="xacNhan">Xác nhận & thanh toán</button></div></div>`}
 function veThanhToan(){const p=S.pay;if(!p)return"";
